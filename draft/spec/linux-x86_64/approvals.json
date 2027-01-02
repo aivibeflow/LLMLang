@@ -1,0 +1,21 @@
+{
+  "archived_primitive": {
+    "implementation": "7ac885a17a6fdc78e088dda5da3f867d6743fbae03709e9a25adecb8af9dd037",
+    "version": "6938aa721b85c7d28a5e7a09fea7a98f5081b1408ee8bae421b02128010878dc"
+  },
+  "catalogs": {
+    "descriptor": "1f16d13be3423b745dc8c413725f4d5fdde788346f16605c20f75fb2ea1fb1c7",
+    "io": "269d4ad89de945f181888db1cfa0b006ea045d2048fa04b3c4fc814978606998",
+    "lseek": "887fc5befc0070e56980a957a80843bf77676b2c44995979b13f481feb8736fc",
+    "metadata": "9509ef568203da09957cbd5e9ca5b19bd6c4f572d9e7be47e0308eca92be36f5",
+    "scalars": "071720bd75682603180532986d6b461091e6d4dacec9c92f474b62e5635e5843",
+    "transfer": "0d395dec669cc85e2b8cad35177340c53a4eb21149cffe29924253d5d04b8652"
+  },
+  "packets": {
+    "lseek": "775062d446d93a654b499b455e844340b573ee70e2702b7d13257414f37952d4",
+    "metadata": "e321ab90a71dd9f62829827792205c2aac66dc3ca44a960fc49311fe4cc87b56",
+    "scalars": "3d49d8f129b56f3ceeab2ddef1ec4cc54a0b18bfaf92d7ea59299e50ac102294",
+    "transfer": "dde22d46c89b690e7421d7c4476a268b6c0a4a5f327154d9ee615476e9ae258a"
+  },
+  "schema": "llmlang-linux-x86_64-approvals/v1"
+}

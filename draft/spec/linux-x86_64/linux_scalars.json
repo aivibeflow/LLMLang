@@ -1,0 +1,528 @@
+{
+  "builtin": {
+    "implementations": {
+      "builtin.syscall": "7ac885a17a6fdc78e088dda5da3f867d6743fbae03709e9a25adecb8af9dd037",
+      "builtin.trap": "211017b738173b852d702f73b7b2626c5e0acbea3a37d408198be12f49d7f8a2"
+    },
+    "imports": {},
+    "provider_inputs_hash": "8ea2092f2503f9c401dd559c51db86b0f57a91b7dec9e42467043de3fdceea2f",
+    "version_hash": "6938aa721b85c7d28a5e7a09fea7a98f5081b1408ee8bae421b02128010878dc"
+  },
+  "catalog_digest": "071720bd75682603180532986d6b461091e6d4dacec9c92f474b62e5635e5843",
+  "contract_rules": {
+    "2412652643886211acee9fe428b254106cc6c49340678db9852309f7a387f9aa:d7729377dd416ae845e18b840b987e792688e5cfe7f985e152957b5af06a8855": {
+      "contract_hash": "2412652643886211acee9fe428b254106cc6c49340678db9852309f7a387f9aa",
+      "kind": "syscall_boundary",
+      "predicate": {
+        "syscall_boundary": {
+          "abi_call_sources": [
+            "https://git.kernel.org/pub/scm/docs/man-pages/man-pages.git/tree/man/man2/syscall.2?id=0b390e80034f9e134560309840fc4053196523f9#n158",
+            "https://git.kernel.org/pub/scm/docs/man-pages/man-pages.git/tree/man/man2/syscall.2?id=0b390e80034f9e134560309840fc4053196523f9#n306",
+            "https://github.com/torvalds/linux/blob/adc218676eef25575469234709c2d87185ca223a/arch/x86/entry/entry_64.S#L56-L77"
+          ],
+          "abi_error_sources": [
+            "https://github.com/mkerrisk/man-pages/blob/091fbf1fef4808f0ccfe0ff8c333aedf833b8782/man2/syscalls.2#L62-L71",
+            "https://github.com/bminor/glibc/blob/3d1aed874918c466a4477af1da35983ab036690e/sysdeps/unix/sysv/linux/x86_64/sysdep.h#L41-L47"
+          ],
+          "assumptions": [
+            "native_linux_x86_64",
+            "no_return_interposition"
+          ],
+          "entry": {
+            "declaration": {
+              "conditions": {
+                "sources": [
+                  "https://git.kernel.org/pub/scm/docs/man-pages/man-pages.git/tree/man/man2/truncate.2?id=0b390e80034f9e134560309840fc4053196523f9#n49",
+                  "https://git.kernel.org/pub/scm/docs/man-pages/man-pages.git/tree/man/man2/truncate.2?id=0b390e80034f9e134560309840fc4053196523f9#n179"
+                ],
+                "text": "fd must designate a regular file open for writing and length must be nonnegative; seals, filesystem and size limits can prevent resizing."
+              },
+              "errors": {
+                "clause": {
+                  "sources": [
+                    "https://git.kernel.org/pub/scm/docs/man-pages/man-pages.git/tree/man/man2/truncate.2?id=0b390e80034f9e134560309840fc4053196523f9#n85"
+                  ],
+                  "text": "Documented failures include EBADF or EINVAL for an invalid or unwritable descriptor, EINVAL for unsuitable files or negative length, EFBIG for excessive length, EINTR, EIO and EPERM for filesystem restrictions or seals."
+                },
+                "kind": "open"
+              },
+              "observable_effects": {
+                "sources": [
+                  "https://git.kernel.org/pub/scm/docs/man-pages/man-pages.git/tree/man/man2/truncate.2?id=0b390e80034f9e134560309840fc4053196523f9#n49",
+                  "https://git.kernel.org/pub/scm/docs/man-pages/man-pages.git/tree/man/man2/truncate.2?id=0b390e80034f9e134560309840fc4053196523f9#n179"
+                ],
+                "text": "Discards bytes beyond the new size or zero-fills the extension on supporting filesystems. The file offset is unchanged. Size changes update mtime and ctime and can clear set-ID bits."
+              },
+              "success": {
+                "sources": [
+                  "https://git.kernel.org/pub/scm/docs/man-pages/man-pages.git/tree/man/man2/truncate.2?id=0b390e80034f9e134560309840fc4053196523f9#n80"
+                ],
+                "text": "Returns zero after resizing to the requested length."
+              }
+            },
+            "effects": [
+              "may_change_file_size"
+            ],
+            "number": 77,
+            "outcome": {
+              "can_fail": true,
+              "kind": "value_range",
+              "max_success": 0,
+              "meaning": "status",
+              "min_success": 0
+            },
+            "primitive_implementation_hash": "7ac885a17a6fdc78e088dda5da3f867d6743fbae03709e9a25adecb8af9dd037",
+            "provided_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+            "sources": [
+              "https://github.com/torvalds/linux/blob/adc218676eef25575469234709c2d87185ca223a/arch/x86/entry/syscalls/syscall_64.tbl#L89",
+              "https://github.com/mkerrisk/man-pages/blob/091fbf1fef4808f0ccfe0ff8c333aedf833b8782/man2/truncate.2#L62-L109",
+              "https://git.kernel.org/pub/scm/docs/man-pages/man-pages.git/tree/man/man2/truncate.2?id=0b390e80034f9e134560309840fc4053196523f9#n49",
+              "https://git.kernel.org/pub/scm/docs/man-pages/man-pages.git/tree/man/man2/truncate.2?id=0b390e80034f9e134560309840fc4053196523f9#n179",
+              "https://git.kernel.org/pub/scm/docs/man-pages/man-pages.git/tree/man/man2/truncate.2?id=0b390e80034f9e134560309840fc4053196523f9#n80",
+              "https://git.kernel.org/pub/scm/docs/man-pages/man-pages.git/tree/man/man2/truncate.2?id=0b390e80034f9e134560309840fc4053196523f9#n85"
+            ],
+            "state": "recorded",
+            "syscall": "ftruncate"
+          },
+          "implementation_hash": "d61249685a8defa2484e81c1e164507b6d14f329358f64997eeed73c63b9f728",
+          "kernel_commit": "adc218676eef25575469234709c2d87185ca223a",
+          "legacy_builtin_implementations": {}
+        }
+      },
+      "rule_hash": "d7729377dd416ae845e18b840b987e792688e5cfe7f985e152957b5af06a8855"
+    },
+    "535ec600e9ad7d8daebeb0616b30450bbca97b69ae9cf8aadfbc439f1f62ac74:f16f058c7739ce0cd27dba006d7b544651543ac9cb9a3941b389af414cf905ab": {
+      "contract_hash": "535ec600e9ad7d8daebeb0616b30450bbca97b69ae9cf8aadfbc439f1f62ac74",
+      "kind": "syscall_boundary",
+      "predicate": {
+        "syscall_boundary": {
+          "abi_call_sources": [
+            "https://git.kernel.org/pub/scm/docs/man-pages/man-pages.git/tree/man/man2/syscall.2?id=0b390e80034f9e134560309840fc4053196523f9#n158",
+            "https://git.kernel.org/pub/scm/docs/man-pages/man-pages.git/tree/man/man2/syscall.2?id=0b390e80034f9e134560309840fc4053196523f9#n306",
+            "https://github.com/torvalds/linux/blob/adc218676eef25575469234709c2d87185ca223a/arch/x86/entry/entry_64.S#L56-L77"
+          ],
+          "abi_error_sources": [
+            "https://github.com/mkerrisk/man-pages/blob/091fbf1fef4808f0ccfe0ff8c333aedf833b8782/man2/syscalls.2#L62-L71",
+            "https://github.com/bminor/glibc/blob/3d1aed874918c466a4477af1da35983ab036690e/sysdeps/unix/sysv/linux/x86_64/sysdep.h#L41-L47"
+          ],
+          "assumptions": [
+            "native_linux_x86_64",
+            "no_return_interposition"
+          ],
+          "entry": {
+            "declaration": {
+              "conditions": {
+                "sources": [
+                  "https://git.kernel.org/pub/scm/docs/man-pages/man-pages.git/tree/man/man2/dup.2?id=0b390e80034f9e134560309840fc4053196523f9#n36"
+                ],
+                "text": "oldfd must be open; the process needs a free descriptor."
+              },
+              "errors": {
+                "clause": {
+                  "sources": [
+                    "https://git.kernel.org/pub/scm/docs/man-pages/man-pages.git/tree/man/man2/dup.2?id=0b390e80034f9e134560309840fc4053196523f9#n152"
+                  ],
+                  "text": "EBADF for invalid oldfd, EMFILE for descriptor limit, ENOMEM for allocation failure."
+                },
+                "kind": "documented"
+              },
+              "observable_effects": {
+                "sources": [
+                  "https://git.kernel.org/pub/scm/docs/man-pages/man-pages.git/tree/man/man2/dup.2?id=0b390e80034f9e134560309840fc4053196523f9#n36"
+                ],
+                "text": "Creates a descriptor referencing the same open file description and shared file offset. The new descriptor has close-on-exec clear."
+              },
+              "success": {
+                "sources": [
+                  "https://git.kernel.org/pub/scm/docs/man-pages/man-pages.git/tree/man/man2/dup.2?id=0b390e80034f9e134560309840fc4053196523f9#n146"
+                ],
+                "text": "Returns the lowest available descriptor number."
+              }
+            },
+            "effects": [
+              "allocate_descriptor"
+            ],
+            "number": 32,
+            "outcome": {
+              "can_fail": true,
+              "kind": "value_range",
+              "max_success": 2147483647,
+              "meaning": "file_descriptor",
+              "min_success": 0
+            },
+            "primitive_implementation_hash": "7ac885a17a6fdc78e088dda5da3f867d6743fbae03709e9a25adecb8af9dd037",
+            "provided_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+            "sources": [
+              "https://github.com/torvalds/linux/blob/adc218676eef25575469234709c2d87185ca223a/arch/x86/entry/syscalls/syscall_64.tbl#L44",
+              "https://git.kernel.org/pub/scm/docs/man-pages/man-pages.git/tree/man/man2/dup.2?id=0b390e80034f9e134560309840fc4053196523f9#n36",
+              "https://git.kernel.org/pub/scm/docs/man-pages/man-pages.git/tree/man/man2/dup.2?id=0b390e80034f9e134560309840fc4053196523f9#n146",
+              "https://git.kernel.org/pub/scm/docs/man-pages/man-pages.git/tree/man/man2/dup.2?id=0b390e80034f9e134560309840fc4053196523f9#n152"
+            ],
+            "state": "recorded",
+            "syscall": "dup"
+          },
+          "implementation_hash": "0c6947df64d33dc226708294f3c6a1345e90ad33bbd0d05b3bb28d18418c0d01",
+          "kernel_commit": "adc218676eef25575469234709c2d87185ca223a",
+          "legacy_builtin_implementations": {}
+        }
+      },
+      "rule_hash": "f16f058c7739ce0cd27dba006d7b544651543ac9cb9a3941b389af414cf905ab"
+    },
+    "644d6d3147dc513ee1b89b67a3cb206412fff72aa28504253a72ca35b9023d2d:7badec5c5ed61f96871d2a3054820332ff5585e41a15e9388341fdc8937d1e22": {
+      "contract_hash": "644d6d3147dc513ee1b89b67a3cb206412fff72aa28504253a72ca35b9023d2d",
+      "kind": "syscall_boundary",
+      "predicate": {
+        "syscall_boundary": {
+          "abi_call_sources": [
+            "https://git.kernel.org/pub/scm/docs/man-pages/man-pages.git/tree/man/man2/syscall.2?id=0b390e80034f9e134560309840fc4053196523f9#n158",
+            "https://git.kernel.org/pub/scm/docs/man-pages/man-pages.git/tree/man/man2/syscall.2?id=0b390e80034f9e134560309840fc4053196523f9#n306",
+            "https://github.com/torvalds/linux/blob/adc218676eef25575469234709c2d87185ca223a/arch/x86/entry/entry_64.S#L56-L77"
+          ],
+          "abi_error_sources": [
+            "https://github.com/mkerrisk/man-pages/blob/091fbf1fef4808f0ccfe0ff8c333aedf833b8782/man2/syscalls.2#L62-L71",
+            "https://github.com/bminor/glibc/blob/3d1aed874918c466a4477af1da35983ab036690e/sysdeps/unix/sysv/linux/x86_64/sysdep.h#L41-L47"
+          ],
+          "assumptions": [
+            "native_linux_x86_64",
+            "no_return_interposition"
+          ],
+          "entry": {
+            "declaration": {
+              "conditions": {
+                "sources": [
+                  "https://git.kernel.org/pub/scm/docs/man-pages/man-pages.git/tree/man/man2/chmod.2?id=0b390e80034f9e134560309840fc4053196523f9#n61"
+                ],
+                "text": "fd identifies the target. The effective user ID must match its owner, or the caller needs CAP_FOWNER. The requested mode is limited by privileges and group membership."
+              },
+              "errors": {
+                "clause": {
+                  "sources": [
+                    "https://git.kernel.org/pub/scm/docs/man-pages/man-pages.git/tree/man/man2/chmod.2?id=0b390e80034f9e134560309840fc4053196523f9#n218"
+                  ],
+                  "text": "EBADF for an invalid descriptor; the filesystem can fail with EIO, EPERM (including immutable or append-only files) or EROFS. Other errors depend on the filesystem."
+                },
+                "kind": "open"
+              },
+              "observable_effects": {
+                "sources": [
+                  "https://git.kernel.org/pub/scm/docs/man-pages/man-pages.git/tree/man/man2/chmod.2?id=0b390e80034f9e134560309840fc4053196523f9#n61"
+                ],
+                "text": "Changes permission and special mode bits. Unprivileged changes can clear set-group-ID, and effects on existing access can vary with filesystems such as NFS."
+              },
+              "success": {
+                "sources": [
+                  "https://git.kernel.org/pub/scm/docs/man-pages/man-pages.git/tree/man/man2/chmod.2?id=0b390e80034f9e134560309840fc4053196523f9#n213"
+                ],
+                "text": "Returns zero after changing the file mode."
+              }
+            },
+            "effects": [
+              "may_change_file_mode"
+            ],
+            "number": 91,
+            "outcome": {
+              "can_fail": true,
+              "kind": "value_range",
+              "max_success": 0,
+              "meaning": "status",
+              "min_success": 0
+            },
+            "primitive_implementation_hash": "7ac885a17a6fdc78e088dda5da3f867d6743fbae03709e9a25adecb8af9dd037",
+            "provided_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+            "sources": [
+              "https://github.com/torvalds/linux/blob/adc218676eef25575469234709c2d87185ca223a/arch/x86/entry/syscalls/syscall_64.tbl#L103",
+              "https://github.com/mkerrisk/man-pages/blob/091fbf1fef4808f0ccfe0ff8c333aedf833b8782/man2/chmod.2#L78-L96",
+              "https://github.com/mkerrisk/man-pages/blob/091fbf1fef4808f0ccfe0ff8c333aedf833b8782/man2/chmod.2#L230-L234",
+              "https://git.kernel.org/pub/scm/docs/man-pages/man-pages.git/tree/man/man2/chmod.2?id=0b390e80034f9e134560309840fc4053196523f9#n61",
+              "https://git.kernel.org/pub/scm/docs/man-pages/man-pages.git/tree/man/man2/chmod.2?id=0b390e80034f9e134560309840fc4053196523f9#n213",
+              "https://git.kernel.org/pub/scm/docs/man-pages/man-pages.git/tree/man/man2/chmod.2?id=0b390e80034f9e134560309840fc4053196523f9#n218"
+            ],
+            "state": "recorded",
+            "syscall": "fchmod"
+          },
+          "implementation_hash": "2184f423944fe1c2bbe4a9b08f51710bebe06c785cdb7b936a1602ae2ae7bca5",
+          "kernel_commit": "adc218676eef25575469234709c2d87185ca223a",
+          "legacy_builtin_implementations": {}
+        }
+      },
+      "rule_hash": "7badec5c5ed61f96871d2a3054820332ff5585e41a15e9388341fdc8937d1e22"
+    },
+    "bc3408304d3285a0001d7267163e38b96bfe0f6f40695e231838b0de45d8f826:02126fc8fc5892b7ee818f6513bfb2615d8c6be374a5607639febb78dae7b320": {
+      "contract_hash": "bc3408304d3285a0001d7267163e38b96bfe0f6f40695e231838b0de45d8f826",
+      "kind": "syscall_boundary",
+      "predicate": {
+        "syscall_boundary": {
+          "abi_call_sources": [
+            "https://git.kernel.org/pub/scm/docs/man-pages/man-pages.git/tree/man/man2/syscall.2?id=0b390e80034f9e134560309840fc4053196523f9#n158",
+            "https://git.kernel.org/pub/scm/docs/man-pages/man-pages.git/tree/man/man2/syscall.2?id=0b390e80034f9e134560309840fc4053196523f9#n306",
+            "https://github.com/torvalds/linux/blob/adc218676eef25575469234709c2d87185ca223a/arch/x86/entry/entry_64.S#L56-L77"
+          ],
+          "abi_error_sources": [
+            "https://github.com/mkerrisk/man-pages/blob/091fbf1fef4808f0ccfe0ff8c333aedf833b8782/man2/syscalls.2#L62-L71",
+            "https://github.com/bminor/glibc/blob/3d1aed874918c466a4477af1da35983ab036690e/sysdeps/unix/sysv/linux/x86_64/sysdep.h#L41-L47"
+          ],
+          "assumptions": [
+            "native_linux_x86_64",
+            "no_return_interposition"
+          ],
+          "entry": {
+            "declaration": {
+              "conditions": {
+                "sources": [
+                  "https://git.kernel.org/pub/scm/docs/man-pages/man-pages.git/tree/man/man2/dup.2?id=0b390e80034f9e134560309840fc4053196523f9#n64",
+                  "https://git.kernel.org/pub/scm/docs/man-pages/man-pages.git/tree/man/man2/dup.2?id=0b390e80034f9e134560309840fc4053196523f9#n120"
+                ],
+                "text": "oldfd must be open, newfd in range and different, and flags either zero or O_CLOEXEC."
+              },
+              "errors": {
+                "clause": {
+                  "sources": [
+                    "https://git.kernel.org/pub/scm/docs/man-pages/man-pages.git/tree/man/man2/dup.2?id=0b390e80034f9e134560309840fc4053196523f9#n152"
+                  ],
+                  "text": "EINVAL for identical descriptors or invalid flags. EBADF, EBUSY, EINTR, EMFILE or ENOMEM under the conditions listed for duplication."
+                },
+                "kind": "documented"
+              },
+              "observable_effects": {
+                "sources": [
+                  "https://git.kernel.org/pub/scm/docs/man-pages/man-pages.git/tree/man/man2/dup.2?id=0b390e80034f9e134560309840fc4053196523f9#n64",
+                  "https://git.kernel.org/pub/scm/docs/man-pages/man-pages.git/tree/man/man2/dup.2?id=0b390e80034f9e134560309840fc4053196523f9#n120"
+                ],
+                "text": "Replaces newfd atomically and sets close-on-exec if requested."
+              },
+              "success": {
+                "sources": [
+                  "https://git.kernel.org/pub/scm/docs/man-pages/man-pages.git/tree/man/man2/dup.2?id=0b390e80034f9e134560309840fc4053196523f9#n146"
+                ],
+                "text": "Returns newfd."
+              }
+            },
+            "effects": [
+              "allocate_descriptor",
+              "may_close_descriptor"
+            ],
+            "number": 292,
+            "outcome": {
+              "can_fail": true,
+              "kind": "value_range",
+              "max_success": 2147483647,
+              "meaning": "file_descriptor",
+              "min_success": 0
+            },
+            "primitive_implementation_hash": "7ac885a17a6fdc78e088dda5da3f867d6743fbae03709e9a25adecb8af9dd037",
+            "provided_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+            "sources": [
+              "https://github.com/torvalds/linux/blob/adc218676eef25575469234709c2d87185ca223a/arch/x86/entry/syscalls/syscall_64.tbl#L304",
+              "https://git.kernel.org/pub/scm/docs/man-pages/man-pages.git/tree/man/man2/dup.2?id=0b390e80034f9e134560309840fc4053196523f9#n64",
+              "https://git.kernel.org/pub/scm/docs/man-pages/man-pages.git/tree/man/man2/dup.2?id=0b390e80034f9e134560309840fc4053196523f9#n120",
+              "https://git.kernel.org/pub/scm/docs/man-pages/man-pages.git/tree/man/man2/dup.2?id=0b390e80034f9e134560309840fc4053196523f9#n146",
+              "https://git.kernel.org/pub/scm/docs/man-pages/man-pages.git/tree/man/man2/dup.2?id=0b390e80034f9e134560309840fc4053196523f9#n152"
+            ],
+            "state": "recorded",
+            "syscall": "dup3"
+          },
+          "implementation_hash": "403311d1ddc5e715409f8789b6c7499dded8335df917e8bb93d5d792b2b0d06c",
+          "kernel_commit": "adc218676eef25575469234709c2d87185ca223a",
+          "legacy_builtin_implementations": {}
+        }
+      },
+      "rule_hash": "02126fc8fc5892b7ee818f6513bfb2615d8c6be374a5607639febb78dae7b320"
+    },
+    "ffa55c7a86a0f0f47dae6b0ca3a19e54d6a92b46ef61e2474bbc080a5fe1b1cc:e2ce9d56c1bbcfc06847dcd3f264d89bdc7ea93a3cbeb9a19d2806679d489535": {
+      "contract_hash": "ffa55c7a86a0f0f47dae6b0ca3a19e54d6a92b46ef61e2474bbc080a5fe1b1cc",
+      "kind": "syscall_boundary",
+      "predicate": {
+        "syscall_boundary": {
+          "abi_call_sources": [
+            "https://git.kernel.org/pub/scm/docs/man-pages/man-pages.git/tree/man/man2/syscall.2?id=0b390e80034f9e134560309840fc4053196523f9#n158",
+            "https://git.kernel.org/pub/scm/docs/man-pages/man-pages.git/tree/man/man2/syscall.2?id=0b390e80034f9e134560309840fc4053196523f9#n306",
+            "https://github.com/torvalds/linux/blob/adc218676eef25575469234709c2d87185ca223a/arch/x86/entry/entry_64.S#L56-L77"
+          ],
+          "abi_error_sources": [
+            "https://github.com/mkerrisk/man-pages/blob/091fbf1fef4808f0ccfe0ff8c333aedf833b8782/man2/syscalls.2#L62-L71",
+            "https://github.com/bminor/glibc/blob/3d1aed874918c466a4477af1da35983ab036690e/sysdeps/unix/sysv/linux/x86_64/sysdep.h#L41-L47"
+          ],
+          "assumptions": [
+            "native_linux_x86_64",
+            "no_return_interposition"
+          ],
+          "entry": {
+            "declaration": {
+              "conditions": {
+                "sources": [
+                  "https://git.kernel.org/pub/scm/docs/man-pages/man-pages.git/tree/man/man2/fsync.2?id=0b390e80034f9e134560309840fc4053196523f9#n51"
+                ],
+                "text": "fd selects the file to synchronize. Some descriptor kinds do not support synchronization."
+              },
+              "errors": {
+                "clause": {
+                  "sources": [
+                    "https://git.kernel.org/pub/scm/docs/man-pages/man-pages.git/tree/man/man2/fsync.2?id=0b390e80034f9e134560309840fc4053196523f9#n106"
+                  ],
+                  "text": "EBADF for an invalid descriptor, EINTR on interruption, EIO for I/O or writeback failure, ENOSPC or EDQUOT for storage or quota failure, and EROFS or EINVAL for an object that cannot be synchronized."
+                },
+                "kind": "documented"
+              },
+              "observable_effects": {
+                "sources": [
+                  "https://git.kernel.org/pub/scm/docs/man-pages/man-pages.git/tree/man/man2/fsync.2?id=0b390e80034f9e134560309840fc4053196523f9#n51"
+                ],
+                "text": "Synchronizes modified file data and associated metadata and waits for the device to report completion; the containing directory may require a separate fsync."
+              },
+              "success": {
+                "sources": [
+                  "https://git.kernel.org/pub/scm/docs/man-pages/man-pages.git/tree/man/man2/fsync.2?id=0b390e80034f9e134560309840fc4053196523f9#n101"
+                ],
+                "text": "Returns zero after successful synchronization."
+              }
+            },
+            "effects": [
+              "synchronize_file"
+            ],
+            "number": 74,
+            "outcome": {
+              "can_fail": true,
+              "kind": "value_range",
+              "max_success": 0,
+              "meaning": "status",
+              "min_success": 0
+            },
+            "primitive_implementation_hash": "7ac885a17a6fdc78e088dda5da3f867d6743fbae03709e9a25adecb8af9dd037",
+            "provided_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+            "sources": [
+              "https://github.com/torvalds/linux/blob/adc218676eef25575469234709c2d87185ca223a/arch/x86/entry/syscalls/syscall_64.tbl#L86",
+              "https://github.com/mkerrisk/man-pages/blob/091fbf1fef4808f0ccfe0ff8c333aedf833b8782/man2/fsync.2#L65-L92",
+              "https://github.com/mkerrisk/man-pages/blob/091fbf1fef4808f0ccfe0ff8c333aedf833b8782/man2/fsync.2#L118-L122",
+              "https://git.kernel.org/pub/scm/docs/man-pages/man-pages.git/tree/man/man2/fsync.2?id=0b390e80034f9e134560309840fc4053196523f9#n51",
+              "https://git.kernel.org/pub/scm/docs/man-pages/man-pages.git/tree/man/man2/fsync.2?id=0b390e80034f9e134560309840fc4053196523f9#n101",
+              "https://git.kernel.org/pub/scm/docs/man-pages/man-pages.git/tree/man/man2/fsync.2?id=0b390e80034f9e134560309840fc4053196523f9#n106"
+            ],
+            "state": "recorded",
+            "syscall": "fsync"
+          },
+          "implementation_hash": "937897341fb47a824e9d09a220647497a033e29b7a02ff4a4a8d91806742f13f",
+          "kernel_commit": "adc218676eef25575469234709c2d87185ca223a",
+          "legacy_builtin_implementations": {}
+        }
+      },
+      "rule_hash": "e2ce9d56c1bbcfc06847dcd3f264d89bdc7ea93a3cbeb9a19d2806679d489535"
+    }
+  },
+  "kernel_commit": "adc218676eef25575469234709c2d87185ca223a",
+  "proposal_digest": "189cad14e72683dc8d87e9244b75b79a6428f70beb69f0e0a69e97b8f0be5c79",
+  "schema": "llmlang-linux-scalar-correspondence/v1",
+  "scope": "Native Linux v6.12 x86-64 LP64 standard dispatch, ordinary returns after restart processing, no interposition, conforming kernel, security and filesystem implementations. Result intervals and possible effects only.",
+  "status": "approved",
+  "wrappers": {
+    "dup": {
+      "comparison": "0c6947df64d33dc226708294f3c6a1345e90ad33bbd0d05b3bb28d18418c0d01",
+      "comparison_body_hash": "7cd80513a5ddf370aab48e398cf54d83066e624d8c1ca831237b59fae25a3c9b",
+      "historical": "aeff512073626fb3a8316766aa94848e23030f0df96c908f2dfc33c893364256",
+      "number": 32,
+      "primitive_obligation": {
+        "callee_impl_hash": "7ac885a17a6fdc78e088dda5da3f867d6743fbae03709e9a25adecb8af9dd037",
+        "caller_impl_hash": "50936240791d74927d6c2c484cd6caff37f40a53db5858f38495d543c8fae794",
+        "caller_required_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+        "kind": "call_compatibility",
+        "obligation_hash": "228b287bc648f576003f71da6e912eb2fa0c62373828cf69d857bd16a1db5a10",
+        "verification_context_hash": "10bb8a00a47ae1c9e80b6feb1bf9ed97c199800acc777f41969894b49c394ada"
+      },
+      "proposed": {
+        "body_hash": "566e9a3b7e86bc09fc2e72738d5ee7b2f2053b683209035fb8e8431625cf0571",
+        "impl_hash": "50936240791d74927d6c2c484cd6caff37f40a53db5858f38495d543c8fae794",
+        "interface_hash": "6981c87d525e4645a095573e95d32bcbacd1d645cec49e9b965c99caf9151be8",
+        "obligation_hash": "228b287bc648f576003f71da6e912eb2fa0c62373828cf69d857bd16a1db5a10"
+      },
+      "signature": "(fildes: U32) -> I64",
+      "signature_hash": "19713f1677e264ed564ecc4567c39182068241c77d1ac157a52e2e8fa9a6d535"
+    },
+    "dup3": {
+      "comparison": "403311d1ddc5e715409f8789b6c7499dded8335df917e8bb93d5d792b2b0d06c",
+      "comparison_body_hash": "1e9961dae5020a50cd3d567acdec6c67924344f1f0b91786ce7620377f32ac5b",
+      "historical": "655670bc98d440ab4b5ff7d999788aa95fa47e20186f2917f1acb66cde40fe94",
+      "number": 292,
+      "primitive_obligation": {
+        "callee_impl_hash": "7ac885a17a6fdc78e088dda5da3f867d6743fbae03709e9a25adecb8af9dd037",
+        "caller_impl_hash": "379b0a330e864d361d1500685d0c0c35f4b2a46925950891edf8c52de8ae53bb",
+        "caller_required_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+        "kind": "call_compatibility",
+        "obligation_hash": "5556a568ff0b0943be7c5a425ceff91331f3838b2cc401ce53e428b81db9faed",
+        "verification_context_hash": "10bb8a00a47ae1c9e80b6feb1bf9ed97c199800acc777f41969894b49c394ada"
+      },
+      "proposed": {
+        "body_hash": "37fb04f29edafbdef06ed729053caf41db54e6ecc5b60dd63c4f270009158f63",
+        "impl_hash": "379b0a330e864d361d1500685d0c0c35f4b2a46925950891edf8c52de8ae53bb",
+        "interface_hash": "1817d7888d357c933bd6135fa41819d65bff4f586619be34483ed9ea29f23779",
+        "obligation_hash": "5556a568ff0b0943be7c5a425ceff91331f3838b2cc401ce53e428b81db9faed"
+      },
+      "signature": "(oldfd: U32, newfd: U32, flags: I32) -> I64",
+      "signature_hash": "05cb7d804e117da59450cad813dfe2222c31f94a87bf1dc1d52b562a838dd763"
+    },
+    "fchmod": {
+      "comparison": "2184f423944fe1c2bbe4a9b08f51710bebe06c785cdb7b936a1602ae2ae7bca5",
+      "comparison_body_hash": "c06dd62b6983fc04292b13570c37dd36b35e59530cc9c6fa6511c871bae381a5",
+      "historical": "c79cb5e5d853bae7840390e8feb475abefd34af0dc27b1bbb90c2f4c470fb955",
+      "number": 91,
+      "primitive_obligation": {
+        "callee_impl_hash": "7ac885a17a6fdc78e088dda5da3f867d6743fbae03709e9a25adecb8af9dd037",
+        "caller_impl_hash": "cdb9e78d14b69780582bbdd9072174515c276ec339c5d1221514e93d566bf8c8",
+        "caller_required_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+        "kind": "call_compatibility",
+        "obligation_hash": "1fb1f284671630b75e09b4fa45f04e845906067d6a847e81d37bef08f83ef5e7",
+        "verification_context_hash": "10bb8a00a47ae1c9e80b6feb1bf9ed97c199800acc777f41969894b49c394ada"
+      },
+      "proposed": {
+        "body_hash": "09bfb16ed26cd63a26ad39a06d7cb6ebf0c456acf74c4149b987b63185705030",
+        "impl_hash": "cdb9e78d14b69780582bbdd9072174515c276ec339c5d1221514e93d566bf8c8",
+        "interface_hash": "011459195b21aa95402af221ce4133afa9237b31bce8abab233a1a3629957c88",
+        "obligation_hash": "1fb1f284671630b75e09b4fa45f04e845906067d6a847e81d37bef08f83ef5e7"
+      },
+      "signature": "(fd: U32, mode: U16) -> I64",
+      "signature_hash": "3ca52d85e5b73ad78355122ac3766c08e196ec63b3f2a852bf629c6483292cd5"
+    },
+    "fsync": {
+      "comparison": "937897341fb47a824e9d09a220647497a033e29b7a02ff4a4a8d91806742f13f",
+      "comparison_body_hash": "5017e634632ca789d7137016566db2d62effde7eeefd401097dcd4e25eade679",
+      "historical": "8a62873f02b13eded1ae9169c4b36517c0ffbac9d12e5e590125458fdae15023",
+      "number": 74,
+      "primitive_obligation": {
+        "callee_impl_hash": "7ac885a17a6fdc78e088dda5da3f867d6743fbae03709e9a25adecb8af9dd037",
+        "caller_impl_hash": "02409564876fd6fb4599afef1130769fa4e8f88c6b4dd88289e2273e9badb26d",
+        "caller_required_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+        "kind": "call_compatibility",
+        "obligation_hash": "cd32fb5cdef5cabb264c13081f3d28f2bb12f2ea6f00492a9f580a1302317e34",
+        "verification_context_hash": "10bb8a00a47ae1c9e80b6feb1bf9ed97c199800acc777f41969894b49c394ada"
+      },
+      "proposed": {
+        "body_hash": "acf17f413adb04e14d6687006d94ad545d902c56b110a91c4c2f6eb0fbcd0151",
+        "impl_hash": "02409564876fd6fb4599afef1130769fa4e8f88c6b4dd88289e2273e9badb26d",
+        "interface_hash": "68e46090d67c1b76d6898272bc87337cbf844498c8d89a8e3b585d6ad13e8bb1",
+        "obligation_hash": "cd32fb5cdef5cabb264c13081f3d28f2bb12f2ea6f00492a9f580a1302317e34"
+      },
+      "signature": "(fd: U32) -> I64",
+      "signature_hash": "c5854ed57c954c5a997b5eb6b63af44ce0a7657cbadcd9569b1a2bf15f941b2c"
+    },
+    "ftruncate": {
+      "comparison": "d61249685a8defa2484e81c1e164507b6d14f329358f64997eeed73c63b9f728",
+      "comparison_body_hash": "fb5af163bba4af6978d46ebdc40912e69ce2f3ea5e1365164fc8d0873c13852a",
+      "historical": "35e3f4468573d7b62be01490a005228241898132d303d5644a0217b3e91d8b03",
+      "number": 77,
+      "primitive_obligation": {
+        "callee_impl_hash": "7ac885a17a6fdc78e088dda5da3f867d6743fbae03709e9a25adecb8af9dd037",
+        "caller_impl_hash": "33d59a2b0937ba0be6034f57222a4ae006e309677094cd2c57f91e75624ccbe3",
+        "caller_required_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+        "kind": "call_compatibility",
+        "obligation_hash": "1c8e06ccd7808538c2f29aa60d0f81242ed34e19a106f5b49491422f9aab8d65",
+        "verification_context_hash": "10bb8a00a47ae1c9e80b6feb1bf9ed97c199800acc777f41969894b49c394ada"
+      },
+      "proposed": {
+        "body_hash": "705629b2c95b2db8abb75174cb75b7f25cbd0f8a515a0adb313cbc3bc9bc4fe1",
+        "impl_hash": "33d59a2b0937ba0be6034f57222a4ae006e309677094cd2c57f91e75624ccbe3",
+        "interface_hash": "29776ea515d5afd05e0a5392ab72cc972b319e61c15ad87689090d32f5f60620",
+        "obligation_hash": "1c8e06ccd7808538c2f29aa60d0f81242ed34e19a106f5b49491422f9aab8d65"
+      },
+      "signature": "(fd: U32, length: I64) -> I64",
+      "signature_hash": "2f456070198864d562fe28d67c7f164c937d3ccf25fa8baedd23a91795ee7653"
+    }
+  }
+}
