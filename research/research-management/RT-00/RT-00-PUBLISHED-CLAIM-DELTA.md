@@ -123,7 +123,7 @@ its independent claim review in c3/c4.
 
 ## Draft impact and traceability
 
-Accepted [ADR-082](../../../draft/adr/082-native-verification-ir-and-vcg.md)
+Accepted [ADR-082](https://github.com/aivibeflow/VeriLang/blob/85daf7e5593ea150ee325d316bb4e45e8cd370a1/draft/adr/082-native-verification-ir-and-vcg.md)
 retains migration prerequisites. Accepted
 [ADR-014](../../../draft/adr/014-git-semantic-merge.md) does not adopt a
 coordinated recovery behavior from a clean restart.

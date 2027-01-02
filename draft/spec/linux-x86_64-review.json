@@ -1,0 +1,31 @@
+{
+  "schema": "llmlang-linux-x86_64-review/v1",
+  "primitive": {
+    "owner": "builtin",
+    "version": "ddfd64b228683b9f20d4cf3b5eb7287e1c7538f73f6adcd2c413cbe51a0ed9f1",
+    "implementations": {
+      "trap": "ce5b2cc037a78a5b851103aef25bad0351b69aaed9f8f3365ce457c2df032188",
+      "syscall": "f6acfcb53906671dea32eb9974e4f7981fe5dddb5bd153cdb4f3d55f933f917c"
+    }
+  },
+  "descriptor": {
+    "owner": "syscalls",
+    "version": "391a747e845ad114e372904abb7aa15fb073ca2fb70e2a3ca7999d14a92d36f1",
+    "implementations": {
+      "fchmod": "1c604108c5814c425f1a26d987bb0d41a4d695a5d87a4d9c5761db73162ca8e4",
+      "stat": "81f2f3b786055ce6dec9d47591a0a838dd246c32a6025b5c8e8c9d9cff954e72",
+      "fstat": "69818871ae7c27ccfb37f7db6b253b9e3a124307fed80b4199d2b179748695ac",
+      "dup3": "56396b784ab32f8e3aaf211c96565392c136ca3470fac7c96a8cc46f3934faf7",
+      "ftruncate": "68960068d6fbb3924872bfb0c8ea32feeab49da31ed20496c3c34c64c3fe2543",
+      "open": "ce6da6018c766402fc4e45927925f9a194a0e3337e44093f8d61670647787506",
+      "write": "17cbe81d429c3444f6c154bdb2314d69d7d62273905ff25c16b09aca175bda74",
+      "close": "2a1e1a524ab20c2b1ed8db5fcffe5a478e35c9b23a44d3a18995337393a46b5b",
+      "lseek": "c65009155713041738299d9574abd52692045f2d2f6c13feaa7b4bdc64022454",
+      "openat": "2b2dcd2dc9105c569c353687cf0e269ecd0fbd79452e5712efc06cc5d4ad804b",
+      "fsync": "8a52b2b64f3bf0a84eb343bebd02b4c90bd4310505dead76c73272b26088b652",
+      "dup": "bc9c2cea7dae6d602554071a7559b33ad61d369ff1839f4023bf918585c65630",
+      "read": "5d4fae9ba15b6c784b3932d7b00ed178c6afb356735eeb1c2020d014fed5fb61",
+      "fcntl": "dabee634f71773735f5515b34338ab90194d213fb52885bd837357d8ee8e3028"
+    }
+  }
+}

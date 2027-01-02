@@ -27,7 +27,7 @@ after return. The archive-to-native comparison already checks these
 operations for this exact caller. [Unified plan](https://github.com/aivibeflow/LLMLang/blob/84b80f0f8c84d7cab75d5b187603e6373fe2abd7/plan-adr.md#L10359) ·
 [Caller and ABI comparison](https://github.com/aivibeflow/LLMLang/blob/84b80f0f8c84d7cab75d5b187603e6373fe2abd7/draft/src/server/stdio_open_probe.rs)
 
-[ADR-082](../../../draft/adr/082-native-verification-ir-and-vcg.md) requires
+[ADR-082](https://github.com/aivibeflow/VeriLang/blob/85daf7e5593ea150ee325d316bb4e45e8cd370a1/draft/adr/082-native-verification-ir-and-vcg.md) requires
 the verification and native paths to share exact operands, types and provider
 identities. The [layout proposal](RT-09-STRUCTURAL-TYPE-IDENTITY-LAYOUT-AND-C-ABI-PROPOSAL.md)
 distinguishes source representation requirements from target layout.
@@ -315,7 +315,7 @@ extraction or restricting its scope.
 
 The application is the [archived Linux file opening boundary](https://github.com/aivibeflow/LLMLang/blob/84b80f0f8c84d7cab75d5b187603e6373fe2abd7/plan-adr.md#L10359),
 within U124 and U126. The source inspection and comparison point to the
-owned verification architecture required by [ADR-082](../../../draft/adr/082-native-verification-ir-and-vcg.md).
+owned verification architecture required by [ADR-082](https://github.com/aivibeflow/VeriLang/blob/85daf7e5593ea150ee325d316bb4e45e8cd370a1/draft/adr/082-native-verification-ir-and-vcg.md).
 
 Quality review for this study records traceable inputs (Q1), reproducible
 method and results (Q2), scoped claim classes (Q3), negative controls (Q4)

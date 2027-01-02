@@ -5,7 +5,7 @@
 - **Baseline** `b7613b228c28ca207c9b0a1570a987d4fd9a68c7`.
 - **Preregistration** `e84c75e3509c` and the [frozen protocol](POB025-DIRECT-SOURCE-MODEL-01/protocol.json).
 - **Status** The detached source model has checked proofs and counterexamples. The original ordinary O1 and O2 remain open.
-- **Decision status** Exploratory within [ADR-082](../../../draft/adr/082-native-verification-ir-and-vcg.md) and [ADR-083](../../../draft/adr/083-self-hosted-sat-smt-and-certified-proof-checking.md).
+- **Decision status** Exploratory within [ADR-082](https://github.com/aivibeflow/VeriLang/blob/85daf7e5593ea150ee325d316bb4e45e8cd370a1/draft/adr/082-native-verification-ir-and-vcg.md) and [ADR-083](https://github.com/aivibeflow/VeriLang/blob/85daf7e5593ea150ee325d316bb4e45e8cd370a1/draft/adr/083-self-hosted-sat-smt-and-certified-proof-checking.md).
 
 ## Problem and prior evidence
 

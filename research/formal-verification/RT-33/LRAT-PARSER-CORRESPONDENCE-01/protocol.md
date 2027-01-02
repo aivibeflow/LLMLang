@@ -2,7 +2,7 @@
 
 Study smt-07-12-proof-checker, c3 and c4. Baseline
 1e31652d81ac6924b3729e7029aad6597d1b7da8, Linux x86-64. Follow
-[ADR-083](../../../../draft/adr/083-self-hosted-sat-smt-and-certified-proof-checking.md).
+[ADR-083](https://github.com/aivibeflow/VeriLang/blob/85daf7e5593ea150ee325d316bb4e45e8cd370a1/draft/adr/083-self-hosted-sat-smt-and-certified-proof-checking.md).
 No admission change. Can a total text front end expose exactly the formula
 and ordered trace it checked, and does the existing compiled LLMLang
 compact checker agree on projected inputs? Can an independently supplied

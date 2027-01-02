@@ -44,7 +44,7 @@ This resolves the availability discrepancy for the archived proof at that exact 
 
 ## Limitations, decision boundary and traceability
 
-Criterion `c5` stays open. The 340 remaining direct and cross-folder adjacency pairs, and earlier citation, translation and upstream-coverage gaps, retain their prior disposition. In the named study, exact subject joins and finite negative controls establish transfer boundaries. Universal claims still require their scoped correspondence and policy evidence. The work does not propose a specification or change verification architecture. [Stage 0 registry](../registry/stage-0.json) · [Cumulative discrepancy ledger](RT-00-CORPUS-C5-LEDGER.md) · [ADR-082](../../../draft/adr/082-native-verification-ir-and-vcg.md)
+Criterion `c5` stays open. The 340 remaining direct and cross-folder adjacency pairs, and earlier citation, translation and upstream-coverage gaps, retain their prior disposition. In the named study, exact subject joins and finite negative controls establish transfer boundaries. Universal claims still require their scoped correspondence and policy evidence. The work does not propose a specification or change verification architecture. [Stage 0 registry](../registry/stage-0.json) · [Cumulative discrepancy ledger](RT-00-CORPUS-C5-LEDGER.md) · [ADR-082](https://github.com/aivibeflow/VeriLang/blob/85daf7e5593ea150ee325d316bb4e45e8cd370a1/draft/adr/082-native-verification-ir-and-vcg.md)
 
 ## Reproduction and quality review
 

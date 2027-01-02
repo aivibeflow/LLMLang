@@ -145,8 +145,8 @@ Keep the wider [aspect research](../../../PLAN.md#65-synthesis-status)
 in progress. Accepted [ADR-052](../../../draft/adr/052-ownership-and-memory-model.md)
 and [ADR-076](../../../draft/adr/076-target-profile-capability-bitset.md)
 govern ownership and target capabilities. Synthetic grants establish
-neither. [ADR-082](../../../draft/adr/082-native-verification-ir-and-vcg.md)
-and [ADR-083](../../../draft/adr/083-self-hosted-sat-smt-and-certified-proof-checking.md)
+neither. [ADR-082](https://github.com/aivibeflow/VeriLang/blob/85daf7e5593ea150ee325d316bb4e45e8cd370a1/draft/adr/082-native-verification-ir-and-vcg.md)
+and [ADR-083](https://github.com/aivibeflow/VeriLang/blob/85daf7e5593ea150ee325d316bb4e45e8cd370a1/draft/adr/083-self-hosted-sat-smt-and-certified-proof-checking.md)
 require native verification and independently checked evidence for applicable
 claims. No proof, product decision, ranking or draft change follows.
 For the next comparison bind this same typed source to an ordinary

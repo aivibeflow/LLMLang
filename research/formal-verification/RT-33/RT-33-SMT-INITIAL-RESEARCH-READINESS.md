@@ -1,6 +1,6 @@
 # RT-33 initial SMT research readiness and checked division semantics
 
-This checkpoint audits the six [research and formalization exit criteria](../../../plan-smt.md#a-research-and-formalization). It applies the decisions in [ADR-083](../../../draft/adr/083-self-hosted-sat-smt-and-certified-proof-checking.md) and retains the independent-verification gates in [ADR-082](../../../draft/adr/082-native-verification-ir-and-vcg.md). The new executable study closes one operation-level gap: the meaning of signed division across mathematical integers, SMT bit vectors and checked machine arithmetic.
+This checkpoint audits the six [research and formalization exit criteria](../../../plan-smt.md#a-research-and-formalization). It applies the decisions in [ADR-083](https://github.com/aivibeflow/VeriLang/blob/85daf7e5593ea150ee325d316bb4e45e8cd370a1/draft/adr/083-self-hosted-sat-smt-and-certified-proof-checking.md) and retains the independent-verification gates in [ADR-082](https://github.com/aivibeflow/VeriLang/blob/85daf7e5593ea150ee325d316bb4e45e8cd370a1/draft/adr/082-native-verification-ir-and-vcg.md). The new executable study closes one operation-level gap: the meaning of signed division across mathematical integers, SMT bit vectors and checked machine arithmetic.
 
 ## Readiness against the written criteria
 

@@ -4,7 +4,7 @@
 - **Experiment** SMT-PARALLEL-CACHE-REVISION-01.
 - **Baseline** `c884fbbabf09a6c7c5369a1b102600d2fe0a5e13`.
 - **Evidence** Executed detached adapter, two exact solver processes and independent finite model checks.
-- **Decision status** Research comparison under [ADR-083](../../../draft/adr/083-self-hosted-sat-smt-and-certified-proof-checking.md).
+- **Decision status** Research comparison under [ADR-083](https://github.com/aivibeflow/VeriLang/blob/85daf7e5593ea150ee325d316bb4e45e8cd370a1/draft/adr/083-self-hosted-sat-smt-and-certified-proof-checking.md).
 
 The [parallel typed projection comparison](RT-33-SMT-PARALLEL-TYPED-PROJECTION.md) shows two different source implications with identical emitted SMT-LIB and model bytes. It checks each returned model against its originating request. This experiment asks whether a local transport cache can revalidate those same bytes for a second typed job and still prevent an obsolete completion from entering the active publication ledger. The [preregistered fixture](SMT-PARALLEL-CACHE-REVISION-01/protocol.json) uses two Boolean inputs and checks every assignment independently.
 

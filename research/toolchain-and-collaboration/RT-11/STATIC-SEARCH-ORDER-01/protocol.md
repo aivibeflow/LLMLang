@@ -2,7 +2,7 @@
 
 Pre-registration for [build-action-authority/c2](../../../research-management/registry/stage-3.json),
 Stage 3. Exploratory evidence under [ADR-019](../../../../draft/adr/019-bidirectional-native-library-abi.md)
-and [ADR-073](../../../../draft/adr/073-unified-imports-and-foreign-calling-conventions.md).
+and [ADR-073](https://github.com/aivibeflow/VeriLang/blob/85daf7e5593ea150ee325d316bb4e45e8cd370a1/draft/adr/073-unified-imports-and-foreign-calling-conventions.md).
 The ordering tested here comes from the [Linux static resolver](../../../../draft/src/server/c_abi.rs#L683).
 
 > Classify actions by determinism. Compare action encodings and dependency discovery against a clean rebuild and test remote reuse after changing an input, registry order, tool identity or authority.

@@ -6,7 +6,7 @@ The [qualified continuation](QUALIFIED-REPLAY.md) completed both series under a 
 [Stage 3 compiler-invalidation/c2](../../../research-management/registry/stage-3.json)
 remains open. Inconclusive, prerequisite failure. Exploratory evidence only.
 The accepted [native ABI](../../../../draft/adr/019-bidirectional-native-library-abi.md)
-and [exact contract binding](../../../../draft/adr/039-unified-compilation-and-contract-verification.md)
+and [exact contract binding](https://github.com/aivibeflow/VeriLang/blob/85daf7e5593ea150ee325d316bb4e45e8cd370a1/draft/adr/039-unified-compilation-and-contract-verification.md)
 decisions apply.
 
 > Exercise compiler reuse after an edit to a consumed dependency contract. Compare artifacts, invalidated actions and cost with a fresh build and explain every false hit or avoidable miss.

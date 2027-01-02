@@ -6,7 +6,7 @@
 - **Baseline:** `ed47c9fde55b0fa52cc119adaf37ef195a5fb6af`, isolated detached worktree
 - **Status:** Bounded executable fixture and abstract soundness checked
 - **Evidence type:** Mixed executable and formal proof
-- **Decision status:** Experimental under [ADR-083](../../../draft/adr/083-self-hosted-sat-smt-and-certified-proof-checking.md)
+- **Decision status:** Experimental under [ADR-083](https://github.com/aivibeflow/VeriLang/blob/85daf7e5593ea150ee325d316bb4e45e8cd370a1/draft/adr/083-self-hosted-sat-smt-and-certified-proof-checking.md)
 - **Normative boundary:** Research only
 
 The [LLMLang ordered propagation pilot](RT-33-LLMLANG-LRAT-ORDERED.md) executes one propagation step natively while Python manages the active clauses and proof sequence. The [Lean trace proof](RT-33-LLMLANG-LRAT-TRACE.md) already closes soundness for that abstract ordering. The [DIMACS decoder](RT-33-LLMLANG-LRAT-DIMACS.md) separately validates an exact text profile. This study asks if the ordinary Toolchain can author, verify, publish and run the complete typed trace for a small fixed state shape. The [preregistration](LLMLANG-LRAT-NATIVE-TRACE-01/preregister.json) preserves the scope and falsifiers used before replay.

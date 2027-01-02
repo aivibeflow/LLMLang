@@ -134,7 +134,7 @@ also rejects a missing or duplicated case, a missing source occurrence,
 and a wrong pinned object. All four reports preserve a useful distinction
 between decoded structure and the observations a consumer can make.
 The audit compares encoded keys only as opaque equality classes. The
-accepted [per-table package dump](../../../draft/adr/030-per-table-package-dumps.md)
+accepted [per-table package dump](https://github.com/aivibeflow/VeriLang/blob/85daf7e5593ea150ee325d316bb4e45e8cd370a1/draft/adr/030-per-table-package-dumps.md)
 and [ownership](../../../draft/adr/052-ownership-and-memory-model.md)
 decisions retain their existing scope. No selected fixture executes
 ordinary package persistence or establishes a new production policy.

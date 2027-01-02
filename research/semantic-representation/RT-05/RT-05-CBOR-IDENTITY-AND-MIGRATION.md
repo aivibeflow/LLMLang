@@ -2,7 +2,7 @@
 
 - **Scope** — [PLAN §1.2](../../../PLAN.md#12-semantic-identity-hashes-and-canonical-encoding), [LL-004](../../../PLAN.md#ll-004--choose-canonical-encoding-and-hash-algorithm-policy).
 - **Baseline** — `9176a0144c43833b77511af6c1c71bdcea6d6797`. The legacy profile is the [portable identity byte fixture](RT-05-PORTABLE-IDENTITY-BYTES.md).
-- **Outcome** — Exact cross-runtime bytes and reversible migration for a typed scalar and tuple subset. Production format selection remains open. [ADR-030](../../../draft/adr/030-per-table-package-dumps.md) continues to define the repository dump profile.
+- **Outcome** — Exact cross-runtime bytes and reversible migration for a typed scalar and tuple subset. Production format selection remains open. [ADR-030](https://github.com/aivibeflow/VeriLang/blob/85daf7e5593ea150ee325d316bb4e45e8cd370a1/draft/adr/030-per-table-package-dumps.md) continues to define the repository dump profile.
 
 ## Question and comparison
 

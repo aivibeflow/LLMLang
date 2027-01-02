@@ -1,0 +1,39 @@
+{
+  "snapshots": {
+    "builtin": "d0526cf34cc93eb289651b5201d37f7a698bf0cbbdc7f10014e7a1631d66ca1f",
+    "syscalls": "01727a36a17aa09cb464d3bcbc3f294534c9966636f925fd4c6d581420c01661",
+    "stdlib": "8055227a67e51e68cc31ea0679da42cea4d8a70a96dee7938c583da9506f4c1c",
+    "bootstrap_scalar": "c95714c74986c4e26be49b15fcc712f501fdf3ca4eb3dc4f6c0d6d2dceac3fae",
+    "bootstrap_spg_framing": "3125cb91d50793f9b008ee44d4ea0041827615794d0d331d29602dcb80ba3022"
+  },
+  "dependencies": [
+    "builtin",
+    "syscalls",
+    "stdlib"
+  ],
+  "entry": "bootstrap_scalar",
+  "renderer": [
+    0,
+    2
+  ],
+  "records": 2,
+  "platform": 1,
+  "profiles": [
+    {
+      "builtin": "0.4.32",
+      "stdlib": "0.9.41"
+    },
+    {},
+    {
+      "builtin": "0.4.32"
+    },
+    {
+      "builtin": "0.4.32",
+      "syscalls": "39"
+    },
+    {
+      "builtin": "0.4.32",
+      "stdlib": "0.9.42"
+    }
+  ]
+}

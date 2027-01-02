@@ -4,7 +4,7 @@
 - **Experiment** CONCURRENT-MOVABLE-MAPPING-01.
 - **Baseline** `1a8ac7405b947119760204c0754011e14e1f59dd`.
 - **Evidence** Native ordinary executor, exact Linux mapping observations and independent event reconciliation.
-- **Decision status** Bounded fixture under [ADR-056](../../../draft/adr/056-resource-accounting-and-attribution.md) and [ADR-057](../../../draft/adr/057-resource-limits-and-policy.md).
+- **Decision status** Bounded fixture under [ADR-056](../../../draft/adr/056-resource-accounting-and-attribution.md) and [ADR-057](https://github.com/aivibeflow/VeriLang/blob/85daf7e5593ea150ee325d316bb4e45e8cd370a1/draft/adr/057-resource-limits-and-policy.md).
 
 The [serial metric experiment](RT-26-NATIVE-DELEGATED-METRIC-SETTLEMENT.md) separates logical receive, transport dequeue, virtual mapping and resident pages for one delegated worker. The [ordinary two-child replay](EXECUTOR-ADMISSION-CREDIT-01/REPORT.md) checks pipe reads and native admission before and after cancellation acknowledgement. This follow-up keeps those child bodies and adds a small C observer provider. It asks how to attribute two simultaneous mappings, and whether a four-page fixture authority admits both while the original native pipe behavior remains the same.
 

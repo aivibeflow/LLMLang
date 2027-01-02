@@ -7,7 +7,7 @@
 - **Baseline** `ad8b3581c1f4bf499921d878af320ab6bb0d26ca`
 - **Updated** 2026-12-20
 - **Evidence type** Ordinary published stdlib with maintained scheduler, quota ledger and hosted adapter
-- **Decision status** Bounded research under [ADR-056](../../../draft/adr/056-resource-accounting-and-attribution.md) and [ADR-057](../../../draft/adr/057-resource-limits-and-policy.md)
+- **Decision status** Bounded research under [ADR-056](../../../draft/adr/056-resource-accounting-and-attribution.md) and [ADR-057](https://github.com/aivibeflow/VeriLang/blob/85daf7e5593ea150ee325d316bb4e45e8cd370a1/draft/adr/057-resource-limits-and-policy.md)
 
 ## Question
 

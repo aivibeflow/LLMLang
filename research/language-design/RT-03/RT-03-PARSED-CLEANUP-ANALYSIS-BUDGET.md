@@ -6,7 +6,7 @@
 **Outcome** No ordinary termination-budget receipt for the exact parsed cleanup workload. The ordinary verifier retained a genuine resource-exhausted scalar result as unknown.
 **Historical baseline** `ac1434d2406977a774de23f6625cddfa1461dbd8`
 **Current applicability reviewed** `31ce1a3bb4fe475360e4bc760f756efa1f290cc4`, with no changed server, library, Toolchain or historical fixture input
-**Decision status** Exploratory, under [ADR-063](../../../draft/adr/063-structure-cleanup.md), [ADR-082](../../../draft/adr/082-native-verification-ir-and-vcg.md) and [ADR-083](../../../draft/adr/083-self-hosted-sat-smt-and-certified-proof-checking.md)
+**Decision status** Exploratory, under [ADR-063](https://github.com/aivibeflow/VeriLang/blob/85daf7e5593ea150ee325d316bb4e45e8cd370a1/draft/adr/063-structure-cleanup.md), [ADR-082](https://github.com/aivibeflow/VeriLang/blob/85daf7e5593ea150ee325d316bb4e45e8cd370a1/draft/adr/082-native-verification-ir-and-vcg.md) and [ADR-083](https://github.com/aivibeflow/VeriLang/blob/85daf7e5593ea150ee325d316bb4e45e8cd370a1/draft/adr/083-self-hosted-sat-smt-and-certified-proof-checking.md)
 **Evidence type** Ordinary MCP and independently observed solver-process output
 
 ## Question and scope

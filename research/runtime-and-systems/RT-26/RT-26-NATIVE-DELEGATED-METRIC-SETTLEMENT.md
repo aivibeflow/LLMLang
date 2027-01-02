@@ -4,7 +4,7 @@
 - **Criterion** `c3` · `RT-26-NATIVE-DELEGATED-METRIC-SETTLEMENT-01`
 - **Status** Completed for the serial fixture. Broader c3 and the maintained c2 quota route remain open.
 - **Outcome** Supported within a normal fixed-pair executor and a scoped research provider
-- **Decision status** Existing [ADR-056](../../../draft/adr/056-resource-accounting-and-attribution.md), [ADR-057](../../../draft/adr/057-resource-limits-and-policy.md) and [ADR-070](../../../draft/adr/070-scheduling-effect-contracts.md) boundaries
+- **Decision status** Existing [ADR-056](../../../draft/adr/056-resource-accounting-and-attribution.md), [ADR-057](https://github.com/aivibeflow/VeriLang/blob/85daf7e5593ea150ee325d316bb4e45e8cd370a1/draft/adr/057-resource-limits-and-policy.md) and [ADR-070](../../../draft/adr/070-scheduling-effect-contracts.md) boundaries
 - **Baseline** LLMLang `a2bdd53425e67d6108182174f5cc1df7461d1a8b`, prepared Toolchain source `a2a7aeafc57fea583161ce7ab5b8aa4e7ba56cb1`
 - **Evidence type** Native executable, raw provider observations and bounded structural comparison
 - **Updated** 2026-12-19

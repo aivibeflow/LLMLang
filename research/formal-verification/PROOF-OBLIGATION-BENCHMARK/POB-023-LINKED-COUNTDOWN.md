@@ -153,7 +153,7 @@ horizon.
 
 The result extends the [Stage 1 registry criterion](../../research-management/registry/stage-1.json)
 and the earlier [countdown route](POB-023-BOUNDED-COUNTDOWN-TRACE.md).
-[ADR-082](../../../draft/adr/082-native-verification-ir-and-vcg.md) applies
+[ADR-082](https://github.com/aivibeflow/VeriLang/blob/85daf7e5593ea150ee325d316bb4e45e8cd370a1/draft/adr/082-native-verification-ir-and-vcg.md) applies
 to source and obligation correspondence. The proof and native
 observations introduce no dependency or validation policy.
 

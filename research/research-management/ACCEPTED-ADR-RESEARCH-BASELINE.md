@@ -1,8 +1,8 @@
 # Accepted ADRs and the research plan
 
-> Post-baseline extension (2026-12-18): [ADR-083](../../draft/adr/083-self-hosted-sat-smt-and-certified-proof-checking.md) sets the strategic native SAT/SMT solver and independently certified checker target, retaining ADR-082 and external alternatives. [plan-smt.md](../../plan-smt.md) tracks the open implementation and proof scope.
+> Post-baseline extension (2026-12-18): [ADR-083](https://github.com/aivibeflow/VeriLang/blob/85daf7e5593ea150ee325d316bb4e45e8cd370a1/draft/adr/083-self-hosted-sat-smt-and-certified-proof-checking.md) sets the strategic native SAT/SMT solver and independently certified checker target, retaining ADR-082 and external alternatives. [plan-smt.md](../../plan-smt.md) tracks the open implementation and proof scope.
 
-> Post-baseline amendment (2026-12-18): [ADR-082](../../draft/adr/082-native-verification-ir-and-vcg.md) changes the Boogie-first allocation of ADR-018 to the native typed VIR/VCG target. The pinned decisions and experimental evidence below remain historical; capability selection, exact run history, trust and source correspondence remain required. Migration and certified generation remain open in [PLAN §2.7](../../PLAN.md#27-native-verification-ir-and-certified-vcg).
+> Post-baseline amendment (2026-12-18): [ADR-082](https://github.com/aivibeflow/VeriLang/blob/85daf7e5593ea150ee325d316bb4e45e8cd370a1/draft/adr/082-native-verification-ir-and-vcg.md) changes the Boogie-first allocation of ADR-018 to the native typed VIR/VCG target. The pinned decisions and experimental evidence below remain historical; capability selection, exact run history, trust and source correspondence remain required. Migration and certified generation remain open in [PLAN §2.7](../../PLAN.md#27-native-verification-ir-and-certified-vcg).
 
 **Reconciled:** 2026-12-08  
 **Decision source:** [accepted ADRs at main `523cb96`](https://github.com/aivibeflow/LLMLang/blob/523cb96d38dce567e42341a256f8a9af6e1c67be/draft/adr)  

@@ -8,7 +8,7 @@
 
 Can a local audit distinguish the Lean proof of what the binding accepted from the upstream claim that accepted proofs imply unsatisfiability? The [protocol](LOGOS-BINDING-GATE-01/protocol.md) was published and verified on the isolated branch at `359c01c5a55505c6cac0c2972d142995a406aa04` before collection. Inputs come from `fc466d203ee400e5f3d482fa11819860e5d53777` and the pinned [Logos checkout](https://github.com/cvc5/logos/tree/cf18742973861b3718d04c5f25775448098ff474). This experiment uses the top-level [binding modules](../../PROTOTYPES/DEPENDENCY-GRAPH-01/logos_binding/) with Lean 4.36.0. The upstream-model subtree and the 4.34.0 rule build belong to the [earlier whole-verdict proof](RT-07-LOGOS-VERDICT-PROOF-2026-11-25.md).
 
-A missing source theorem, an unexpected axiom, an accepted negative control or a failed executable would refute the corresponding local check. The selected comparison permits only propext, Classical.choice and Quot.sound. This is an experimental policy under [ADR-083](../../../draft/adr/083-self-hosted-sat-smt-and-certified-proof-checking.md).
+A missing source theorem, an unexpected axiom, an accepted negative control or a failed executable would refute the corresponding local check. The selected comparison permits only propext, Classical.choice and Quot.sound. This is an experimental policy under [ADR-083](https://github.com/aivibeflow/VeriLang/blob/85daf7e5593ea150ee325d316bb4e45e8cd370a1/draft/adr/083-self-hosted-sat-smt-and-certified-proof-checking.md).
 
 ## Local proof and executable observations
 

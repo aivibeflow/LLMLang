@@ -5,7 +5,7 @@
 - **Baseline:** `e21fd5b8690515908a767a659b11231f942bf879` · isolated detached worktree
 - **Status:** Bounded ordinary native cases executed; wider runtime paths open
 - **Outcome:** Supported for the specified interleaving and injected cleanup failure
-- **Decision status:** Existing [cleanup](../../../draft/adr/063-structure-cleanup.md) and [scheduling-effect](../../../draft/adr/070-scheduling-effect-contracts.md) decisions
+- **Decision status:** Existing [cleanup](https://github.com/aivibeflow/VeriLang/blob/85daf7e5593ea150ee325d316bb4e45e8cd370a1/draft/adr/063-structure-cleanup.md) and [scheduling-effect](../../../draft/adr/070-scheduling-effect-contracts.md) decisions
 - **Evidence type:** Executable and independent finite reference
 - **Updated:** 2026-12-19
 - **Normative boundary:** Research only

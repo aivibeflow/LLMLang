@@ -47,7 +47,7 @@ flowchart LR
 
 **Recommendation.** Keep the display budget separate from the evidence for binding. Compare a verified filter with a full scan on held-out packages. Measure false bindings, missed matches, pending verdicts, lookup time and index update cost. Recheck after inserting a second match or withdrawing a receipt. A single false binding refutes the proposed filter for that scope. See [hard compatibility](RT-35-HARD-COMPATIBILITY-AND-AMBIGUITY-2026-11-25.md) and [DEP-215–217](../../research-management/RESEARCH-DEPENDENCY-MAP.md#23-semantic-function-discovery-and-retrieval-rt-35).
 
-These are exact counts for one finite catalog with no sampling. They estimate neither production error rates nor latency. The observed cutoffs depend on the fixture and its tie breaks. This report changes no language rule, call binding or [duplicate discovery policy](../../../draft/adr/074-bodyhash-and-duplicate-discovery.md#agent-facing-advisory).
+These are exact counts for one finite catalog with no sampling. They estimate neither production error rates nor latency. The observed cutoffs depend on the fixture and its tie breaks. This report changes no language rule, call binding or [duplicate discovery policy](https://github.com/aivibeflow/VeriLang/blob/85daf7e5593ea150ee325d316bb4e45e8cd370a1/draft/adr/074-bodyhash-and-duplicate-discovery.md#agent-facing-advisory).
 
 ## Method and reproduction
 

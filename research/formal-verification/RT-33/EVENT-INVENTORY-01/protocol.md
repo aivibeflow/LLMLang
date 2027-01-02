@@ -3,8 +3,8 @@
 **Study** [smt-07-12-proof-checker](../../../research-management/registry/stage-2.json),
 c4 open. Preregistration from `9e9ace486acc1a667c2e35b5594e1ec8601d4765`.
 No registered observations. No change to the decisions in
-[ADR-082](../../../../draft/adr/082-native-verification-ir-and-vcg.md) and
-[ADR-083](../../../../draft/adr/083-self-hosted-sat-smt-and-certified-proof-checking.md).
+[ADR-082](https://github.com/aivibeflow/VeriLang/blob/85daf7e5593ea150ee325d316bb4e45e8cd370a1/draft/adr/082-native-verification-ir-and-vcg.md) and
+[ADR-083](https://github.com/aivibeflow/VeriLang/blob/85daf7e5593ea150ee325d316bb4e45e8cd370a1/draft/adr/083-self-hosted-sat-smt-and-certified-proof-checking.md).
 
 ## Question and scope
 

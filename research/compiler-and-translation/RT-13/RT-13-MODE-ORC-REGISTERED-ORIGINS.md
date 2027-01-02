@@ -63,4 +63,4 @@ done
 python3 -B "$study/compare.py" "$out/37.json" "$out/91.json" | cmp "$study/evidence.json" -
 ```
 
-No change to the accepted [ADR-016](../../../draft/adr/016-compiler-bootstrap.md) bootstrap choice or the independent [ADR-082](../../../draft/adr/082-native-verification-ir-and-vcg.md) verification boundary follows from this comparison.
+No change to the accepted [ADR-016](../../../draft/adr/016-compiler-bootstrap.md) bootstrap choice or the independent [ADR-082](https://github.com/aivibeflow/VeriLang/blob/85daf7e5593ea150ee325d316bb4e45e8cd370a1/draft/adr/082-native-verification-ir-and-vcg.md) verification boundary follows from this comparison.

@@ -33,7 +33,7 @@ flowchart LR
     C --> L
 ```
 
-The diagram separates the dated source claims from the two current policy sources. ADR-082 owns the derived typed Verification IR and obligation generation, requires explicit source and query bindings, and preserves mandatory legacy checks through migration. ADR-083 requires independent checking with an audited trust root and preserves eligible external solver routes. Claims about an executable must connect to the exact built artifact. These requirements refine the historical text's general trust and validation discussion. [ADR-082](../../../draft/adr/082-native-verification-ir-and-vcg.md) · [ADR-083](../../../draft/adr/083-self-hosted-sat-smt-and-certified-proof-checking.md)
+The diagram separates the dated source claims from the two current policy sources. ADR-082 owns the derived typed Verification IR and obligation generation, requires explicit source and query bindings, and preserves mandatory legacy checks through migration. ADR-083 requires independent checking with an audited trust root and preserves eligible external solver routes. Claims about an executable must connect to the exact built artifact. These requirements refine the historical text's general trust and validation discussion. [ADR-082](https://github.com/aivibeflow/VeriLang/blob/85daf7e5593ea150ee325d316bb4e45e8cd370a1/draft/adr/082-native-verification-ir-and-vcg.md) · [ADR-083](https://github.com/aivibeflow/VeriLang/blob/85daf7e5593ea150ee325d316bb4e45e8cd370a1/draft/adr/083-self-hosted-sat-smt-and-certified-proof-checking.md)
 
 ## Reproduction and remaining scope
 

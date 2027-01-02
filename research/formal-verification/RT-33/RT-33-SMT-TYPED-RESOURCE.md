@@ -80,4 +80,4 @@ Run with the pinned Z3 runtime library visible to both solver routes. The audit 
 
 ## Draft impact
 
-The result supplies ordinary typed evidence for the resource-exhaustion cell of c3. Full typed capability and evidence negotiation, in-flight cancellation, and supported transport profiles retain their open scope under [ADR-082](../../../draft/adr/082-native-verification-ir-and-vcg.md) and [ADR-083](../../../draft/adr/083-self-hosted-sat-smt-and-certified-proof-checking.md).
+The result supplies ordinary typed evidence for the resource-exhaustion cell of c3. Full typed capability and evidence negotiation, in-flight cancellation, and supported transport profiles retain their open scope under [ADR-082](https://github.com/aivibeflow/VeriLang/blob/85daf7e5593ea150ee325d316bb4e45e8cd370a1/draft/adr/082-native-verification-ir-and-vcg.md) and [ADR-083](https://github.com/aivibeflow/VeriLang/blob/85daf7e5593ea150ee325d316bb4e45e8cd370a1/draft/adr/083-self-hosted-sat-smt-and-certified-proof-checking.md).

@@ -9,7 +9,7 @@ lists the full version hash of each publication and its import order.
 
 The [distribution test](../build/library/tests/distribution_text.rs) checks
 the decoded language fields of every current package and example against
-[ADR-067](../adr/067-utf8-constant-values.md). Keep names, signatures, rules
+[ADR-067](../adr/066-closed-enums.md#utf-8-string-constants). Keep names, signatures, rules
 and comments in printable ASCII. Use LF between source lines. In byte
 literals, spell non-printable data with ASCII escapes such as `b"\xff"`.
 Descriptions, user requests and external documentation retain their own

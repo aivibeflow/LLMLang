@@ -1,6 +1,6 @@
 # LLMLang Server over MCP
 
-The Linux MVP edits, verifies, publishes, imports, and builds LLMLang packages over MCP Streamable HTTP. It supports language versions `0.1.0.0.0`, `0.2.1.0.0` with native `F64`, `0.3.2.0.0` with native `F32` and `F64`, `0.4.3.0.0` with software `F16` and FP8, `0.4.4.0.0` with the FP8 type names `F8E4M3FN` and `F8E5M2`, `0.5.5.0.0` with x87 `F80`, `1.5.6.0.0` with canonical unsigned names `U8`, `U16`, `U32`, and `U64`, `1.5.7.0.0` with fixed-width SIMD, and `2.5.8.1.1` with callable effects (`async` and `effects(suspends)`). The server validates structured changes against the semantic graph, verifies a specific workspace revision, and registers immutable snapshots on native package import. The build target is `linux-x86_64`. [Server README](../build/server/README.md) · [MVP requirements](../adr/031-llmlang-server-mcp-package-authoring.md)
+The Linux MVP edits, verifies, publishes, imports, and builds LLMLang packages over MCP Streamable HTTP. It supports language versions `0.1.0.0.0`, `0.2.1.0.0` with native `F64`, `0.3.2.0.0` with native `F32` and `F64`, `0.4.3.0.0` with software `F16` and FP8, `0.4.4.0.0` with the FP8 type names `F8E4M3FN` and `F8E5M2`, `0.5.5.0.0` with x87 `F80`, `1.5.6.0.0` with canonical unsigned names `U8`, `U16`, `U32`, and `U64`, `1.5.7.0.0` with fixed-width SIMD, and `2.5.8.1.1` with callable effects (`async` and `effects(suspends)`). The server validates structured changes against the semantic graph, verifies a specific workspace revision, and registers immutable snapshots on native package import. The build target is `linux-x86_64`. [Server README](../build/server/README.md) · [MVP requirements](../adr/015-toolchain-server-semantic-api.md#workspace-and-package-authoring)
 
 ## Build and connect
 
@@ -357,7 +357,7 @@ original revision to inspect historical data.
 ## Discovery and verification rollout
 
 The [profile discovery decision](../adr/076-target-profile-capability-bitset.md#read-only-source-profile-discovery)
-and [forced verification decision](../adr/069-package-verification-run-history.md#scoped-mandatory-fresh-verification)
+and [forced verification decision](../adr/029-caller-scoped-verification-obligations.md#scoped-mandatory-fresh-verification)
 describe the target interface. Check `tools/list` for support before use.
 Profile discovery is always read-only.
 
@@ -445,7 +445,7 @@ A successful checked import returns `verification_status` equal to
 leaves the catalog unchanged. Import never executes process cases.
 When no policy applies, verification uses the ordinary proof reuse rules
 and import returns `verification_status: "unchecked"`.
-See [ADR-069](../adr/069-package-verification-run-history.md) and the
+See [ADR-069](../adr/029-caller-scoped-verification-obligations.md#run-history-and-reuse) and the
 [HTTP policy tests](../build/server/tests/verification_policy.py).
 
 ## Tools and resources
@@ -1347,7 +1347,7 @@ uncommitted proposals stay private.
 | Same body with another signature or contract | `incompatible` | Keep the requested implementation. Direct substitution would change its contract or signature. |
 | Same BodyHash, signature and contract with different canonical text or target scope | `not_checked` | Inspect each implementation's spelling, scope, binding and applicable verification evidence before reuse. |
 
-Under the [accepted identity amendment](../adr/074-bodyhash-and-duplicate-discovery.md),
+Under the [accepted identity amendment](../adr/020-immutable-objects-and-implhash-calls.md#canonical-bodies-and-duplicate-discovery),
 inspect each implementation by its own key with `inspect_spg` in `raw` mode.
 `canonicalBody` preserves names and `semanticBody` shows the projection for
 BodyHash. Formatting trivia leaves both hashes unchanged. A consistent
@@ -1607,7 +1607,7 @@ public contract in the caller. Set `arch` to `x86_64` and `os` to
 `linux` on the caller and its binding. The selected provider must have
 a portable body and binding. This route admits ordinary `requires` and
 `ensures` rules. It excludes hardware assumptions and the special
-[integer conversion rules](../adr/047-x87-extended-floating-point.md).
+[integer conversion rules](../adr/043-versioned-binary-floating-point-formats.md#x87-extended-precision).
 
 The verifier checks the selected body and call preconditions even when
 the caller has no result predicate. Each imported alias keeps its own
@@ -1935,7 +1935,7 @@ certificate in `verification_runs`. The payload contains the query identity,
 the digest of the negated SMT query and an ordered trace of typed values
 for the closed formula. The final byte records that the negation is false.
 For a certificate of 10,000 bytes or more, the
-[writer policy](../adr/069-package-verification-run-history.md#optional-inline-certificate)
+[writer policy](../adr/029-caller-scoped-verification-obligations.md#optional-inline-certificate)
 requires the available solver and generation CPU times for this run to
 sum to more than 600,000 nanoseconds per byte. Without those measurements
 the writer omits a large certificate. During ordinary verification the

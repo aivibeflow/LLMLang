@@ -3,8 +3,8 @@
 **Study** [conditional-proof-authority, c2](../../../research-management/registry/stage-2.json)
 remains open. **Experiment** LOCAL-CLAIM-LEDGER-01.
 **Outcome** Supported for the local claim ledger on the tested scalar graphs.
-No change to [ADR-082](../../../../draft/adr/082-native-verification-ir-and-vcg.md)
-or [ADR-083](../../../../draft/adr/083-self-hosted-sat-smt-and-certified-proof-checking.md).
+No change to [ADR-082](https://github.com/aivibeflow/VeriLang/blob/85daf7e5593ea150ee325d316bb4e45e8cd370a1/draft/adr/082-native-verification-ir-and-vcg.md)
+or [ADR-083](https://github.com/aivibeflow/VeriLang/blob/85daf7e5593ea150ee325d316bb4e45e8cd370a1/draft/adr/083-self-hosted-sat-smt-and-certified-proof-checking.md).
 
 ## Question and scope
 

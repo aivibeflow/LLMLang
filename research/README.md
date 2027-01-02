@@ -358,13 +358,13 @@ Start with [Research State 2026-11-19](research-management/RESEARCH-STATE-2026-1
 
 ## Native verification IR and certified VCG
 
-[ADR-082](../draft/adr/082-native-verification-ir-and-vcg.md) sets the target architecture; [RT-33 native VCG protocol](formal-verification/RT-33/NATIVE-VCG-RESEARCH.md) and [PLAN §2.7](../PLAN.md#27-native-verification-ir-and-certified-vcg) track open work. Existing Boogie/Why3 results remain scoped comparative evidence.
+[ADR-082](https://github.com/aivibeflow/VeriLang/blob/85daf7e5593ea150ee325d316bb4e45e8cd370a1/draft/adr/082-native-verification-ir-and-vcg.md) sets the target architecture; [RT-33 native VCG protocol](formal-verification/RT-33/NATIVE-VCG-RESEARCH.md) and [PLAN §2.7](../PLAN.md#27-native-verification-ir-and-certified-vcg) track open work. Existing Boogie/Why3 results remain scoped comparative evidence.
 
 The [independent scalar wire audit](formal-verification/RT-33/RT-33-VCG-SMT-WIRE-AUDIT.md) checks exact question and domain binding at the Z3 and cvc5 transport boundary. The [projected exclusive call study](formal-verification/RT-33/RT-33-VCG-PROJECTED-CALL.md) relates a checked ordered frame model to the ordinary Toolchain verifier and native probes. The [complete emitted artifact proof](formal-verification/RT-33/RT-33-VCG-COMPLETE-ARTIFACT.md) checks exact scalar path artifacts against a full source-model observation. The [Why3 differential follow-up](formal-verification/RT-33/RT-33-VCG-WHY3-DIFFERENTIAL.md) adds independently replayed Why3 exports and measured invocation costs for the paired scalar cohort. The [checker dependency graph](formal-verification/RT-33/RT-33-VCG-CHECKER-PDG.md) checks the exact query and trust boundaries of the initial Lean and CPC routes. The [versioned regeneration study](formal-verification/RT-33/RT-33-VCG-REGENERATION-CACHE.md) compares generated-artifact and proof reuse against clean Lean replay.
 
 ## Self-hosted SAT/SMT and certified proof checking
 
-[ADR-083](../draft/adr/083-self-hosted-sat-smt-and-certified-proof-checking.md) adds a strategic native solver and independently certified checker. [Research protocol](formal-verification/RT-33/SELF-HOSTED-SMT-RESEARCH.md) and [plan-smt.md](../plan-smt.md) track the open work.
+[ADR-083](https://github.com/aivibeflow/VeriLang/blob/85daf7e5593ea150ee325d316bb4e45e8cd370a1/draft/adr/083-self-hosted-sat-smt-and-certified-proof-checking.md) adds a strategic native solver and independently certified checker. [Research protocol](formal-verification/RT-33/SELF-HOSTED-SMT-RESEARCH.md) and [plan-smt.md](../plan-smt.md) track the open work.
 
 The [ordered LRAT text study](formal-verification/RT-33/LRAT-PARSER-CORRESPONDENCE-01/REPORT.md) proves canonical byte and live-reference checks in Lean. Next, prove the native decoder and checker agree on every admitted frame and exercise strict proof and model submission through the server.
 

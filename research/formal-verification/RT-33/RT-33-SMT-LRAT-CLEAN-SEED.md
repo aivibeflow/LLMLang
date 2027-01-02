@@ -4,7 +4,7 @@
 - **Experiment** SMT-LRAT-CLEAN-SEED-01.
 - **Baseline** 1a8ac7405b947119760204c0754011e14e1f59dd.
 - **Evidence** Pinned bounded DIMACS/LRAT package, clean Lean builds, independent kernel recheck, archived dependency comparison and detached rollback control.
-- **Decision status** Exploratory under [ADR-082](../../../draft/adr/082-native-verification-ir-and-vcg.md) and [ADR-083](../../../draft/adr/083-self-hosted-sat-smt-and-certified-proof-checking.md).
+- **Decision status** Exploratory under [ADR-082](https://github.com/aivibeflow/VeriLang/blob/85daf7e5593ea150ee325d316bb4e45e8cd370a1/draft/adr/082-native-verification-ir-and-vcg.md) and [ADR-083](https://github.com/aivibeflow/VeriLang/blob/85daf7e5593ea150ee325d316bb4e45e8cd370a1/draft/adr/083-self-hosted-sat-smt-and-certified-proof-checking.md).
 
 ## Seed and boundary
 

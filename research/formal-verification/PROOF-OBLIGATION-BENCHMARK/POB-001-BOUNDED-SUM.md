@@ -70,7 +70,7 @@ The [seed 37](POB-001-BOUNDED-SUM/evidence-37.json) and [seed 91 receipts](POB-0
 
 ## Limitations and decision boundary
 
-The scalar carrier represents the entire fixed benchmark input domain and supplies an exact ordinary proof comparison for that carrier. The actual slice loop has separate finite return-value coverage. General sequence lengths, physical reads, source-to-binary equivalence and independently certified Boogie evidence were outside scope. A typed proof needs an exact maintained slice-prefix relation and a submitted obligation that rejects a divergent result. The [Stage 1 criterion](../../research-management/registry/stage-1.json) remains open under [ADR-082](../../../draft/adr/082-native-verification-ir-and-vcg.md).
+The scalar carrier represents the entire fixed benchmark input domain and supplies an exact ordinary proof comparison for that carrier. The actual slice loop has separate finite return-value coverage. General sequence lengths, physical reads, source-to-binary equivalence and independently certified Boogie evidence were outside scope. A typed proof needs an exact maintained slice-prefix relation and a submitted obligation that rejects a divergent result. The [Stage 1 criterion](../../research-management/registry/stage-1.json) remains open under [ADR-082](https://github.com/aivibeflow/VeriLang/blob/85daf7e5593ea150ee325d316bb4e45e8cd370a1/draft/adr/082-native-verification-ir-and-vcg.md).
 
 ## Reproduction and traceability
 

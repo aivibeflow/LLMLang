@@ -67,7 +67,7 @@ Each optimization returns 54 values per export, with 27 admitted and 27 outside 
 
 ## Limitations and decision boundary
 
-This is a scoped comparison of the original arithmetic case through its exact scalar operation descriptor within the fixed operand bounds. It gives evidence that the ordinary required publication gate distinguishes the three ways the fixed grouping claim can fail. Wider operand ranges, overflow, other operator laws, checked solver certificates and machine-checked compiler correspondence remain open. The [Stage 1 criterion](../../research-management/registry/stage-1.json) continues under [ADR-082](../../../draft/adr/082-native-verification-ir-and-vcg.md) and [ADR-083](../../../draft/adr/083-self-hosted-sat-smt-and-certified-proof-checking.md).
+This is a scoped comparison of the original arithmetic case through its exact scalar operation descriptor within the fixed operand bounds. It gives evidence that the ordinary required publication gate distinguishes the three ways the fixed grouping claim can fail. Wider operand ranges, overflow, other operator laws, checked solver certificates and machine-checked compiler correspondence remain open. The [Stage 1 criterion](../../research-management/registry/stage-1.json) continues under [ADR-082](https://github.com/aivibeflow/VeriLang/blob/85daf7e5593ea150ee325d316bb4e45e8cd370a1/draft/adr/082-native-verification-ir-and-vcg.md) and [ADR-083](https://github.com/aivibeflow/VeriLang/blob/85daf7e5593ea150ee325d316bb4e45e8cd370a1/draft/adr/083-self-hosted-sat-smt-and-certified-proof-checking.md).
 
 ## Reproduction and traceability
 

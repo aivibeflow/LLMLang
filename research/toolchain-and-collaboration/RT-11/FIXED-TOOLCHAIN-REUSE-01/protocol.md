@@ -4,7 +4,7 @@ Prospective experiment FIXED-TOOLCHAIN-REUSE-01, base
 `aa6074dbf2ea2333acca53531f2267a66abe8d3c`.
 [Stage 3 compiler-invalidation/c2](../../../research-management/registry/stage-3.json)
 stays open. No proposed change to [ADR-019](../../../../draft/adr/019-bidirectional-native-library-abi.md)
-or [ADR-039](../../../../draft/adr/039-unified-compilation-and-contract-verification.md).
+or [ADR-039](https://github.com/aivibeflow/VeriLang/blob/85daf7e5593ea150ee325d316bb4e45e8cd370a1/draft/adr/039-unified-compilation-and-contract-verification.md).
 
 > Exercise compiler reuse after an edit to a consumed dependency contract. Compare artifacts, invalidated actions and cost with a fresh build and explain every false hit or avoidable miss.
 

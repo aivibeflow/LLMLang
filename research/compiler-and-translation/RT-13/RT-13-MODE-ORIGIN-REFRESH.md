@@ -4,7 +4,7 @@
 - **Experiment** RT13-MODE-ORIGIN-REFRESH-01.
 - **Baseline** `bd87b16ad9690f912fdb02d22f63f78a082d2fdb`.
 - **Evidence** Actual compiler, linker and JIT replay, with exact origin carriers and output identities.
-- **Decision status** Exploratory following [ADR-016](../../../draft/adr/016-compiler-bootstrap.md) and the architecture boundaries in [ADR-082](../../../draft/adr/082-native-verification-ir-and-vcg.md).
+- **Decision status** Exploratory following [ADR-016](../../../draft/adr/016-compiler-bootstrap.md) and the architecture boundaries in [ADR-082](https://github.com/aivibeflow/VeriLang/blob/85daf7e5593ea150ee325d316bb4e45e8cd370a1/draft/adr/082-native-verification-ir-and-vcg.md).
 
 ## Question and scope
 

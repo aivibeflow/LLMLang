@@ -140,7 +140,7 @@ separate audiences are outside this model.
 
 The result adds an ordinary anchor for the positive POB-011 participation
 in [Stage 1](../../research-management/registry/stage-1.json). The
-[ADR-082](../../../draft/adr/082-native-verification-ir-and-vcg.md) boundary
+[ADR-082](https://github.com/aivibeflow/VeriLang/blob/85daf7e5593ea150ee325d316bb4e45e8cd370a1/draft/adr/082-native-verification-ir-and-vcg.md) boundary
 keeps the sampled backend and independent observations distinct.
 No authorization mechanism or verifier policy is selected.
 

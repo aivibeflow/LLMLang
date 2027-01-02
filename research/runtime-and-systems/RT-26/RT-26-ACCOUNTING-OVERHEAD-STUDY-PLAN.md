@@ -13,7 +13,7 @@
 
 The existing read experiment compares a fixed admission schedule with hierarchical admission and times the decision path separately from the syscall. The new study adds a metrics-only path and measures the full operation. The CPU migration and task-switch studies provide attribution controls. They leave the cost of production-scale instrumentation open. [Read experiment](RT-26-NATIVE-READ-ADMISSION-AND-RESOURCE-SYNTHESIS-2026-11-25.md) · [CPU migration](RT-26-MIGRATING-TASK-CPU-2026-11-24.md) · [Task switches](RT-26-TASK-SWITCH-ACCOUNTING-2026-11-25.md)
 
-The metric definitions, task boundaries and guarantee classes follow the resource proposals for this study. Treat each proposal as a design under test. [RT-26 programme](RT-26-HIERARCHICAL-RESOURCE-ACCOUNTING-AND-ENFORCEMENT.md) · [Accounting proposal](../../../draft/adr/056-resource-accounting-and-attribution.md) · [Limits proposal](../../../draft/adr/057-resource-limits-and-policy.md)
+The metric definitions, task boundaries and guarantee classes follow the resource proposals for this study. Treat each proposal as a design under test. [RT-26 programme](RT-26-HIERARCHICAL-RESOURCE-ACCOUNTING-AND-ENFORCEMENT.md) · [Accounting proposal](../../../draft/adr/056-resource-accounting-and-attribution.md) · [Limits proposal](https://github.com/aivibeflow/VeriLang/blob/85daf7e5593ea150ee325d316bb4e45e8cd370a1/draft/adr/057-resource-limits-and-policy.md)
 
 ## Three modes and two comparisons
 

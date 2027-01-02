@@ -36,7 +36,7 @@ python -B draft/build/server/tests/process_cases_e2e.py "$server"
 python -B draft/build/server/tests/measure_pinned_heavy.py --opt 3 --seed 7 --repeat 3
 ```
 
-First external adoption evidence should replay public publication and ownership from a clean consumer catalog resolving the adopting edition's published providers, with O0/O3 native and C consumers and the existing refusal controls. A claim of cross-executor transfer would need distinct executor identities and ownership through actual transfer. A claim of public heavy lifecycle support would need an authored FLS and cleanup case under the adopting profile, distinguishing a cancellation request from terminal settlement. These claims remain open. [T14–T16 plan](../../plan-threads.md#t14-implement-movable-stackful-fibers-on-the-initial-target) · [Heavy adoption scope](../adr/071-heavy-fiber-scheduling.md)
+First external adoption evidence should replay public publication and ownership from a clean consumer catalog resolving the adopting edition's published providers, with O0/O3 native and C consumers and the existing refusal controls. A claim of cross-executor transfer would need distinct executor identities and ownership through actual transfer. A claim of public heavy lifecycle support would need an authored FLS and cleanup case under the adopting profile, distinguishing a cancellation request from terminal settlement. These claims remain open. [T14–T16 plan](../../plan-threads.md#t14-implement-movable-stackful-fibers-on-the-initial-target) · [Heavy adoption scope](../adr/053-threads-coroutines-and-local-storage.md#cpu-heavy-stackful-tasks)
 
 ### T14 cross-executor adoption boundary
 

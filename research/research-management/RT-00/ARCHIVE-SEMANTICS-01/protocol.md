@@ -2,7 +2,7 @@
 
 **Study** [corpus-claim-evidence](../../registry/stage-0.json), Stage 0.
 Prospective, unmeasured, no decision requested. No change to accepted
-[ADR-039](../../../../draft/adr/039-unified-compilation-and-contract-verification.md).
+[ADR-039](https://github.com/aivibeflow/VeriLang/blob/85daf7e5593ea150ee325d316bb4e45e8cd370a1/draft/adr/039-unified-compilation-and-contract-verification.md).
 A native result cannot establish scalar or foreign contract verification.
 
 * c3. Inventory the remaining claims across the pinned corpus, including reports without structural warnings.

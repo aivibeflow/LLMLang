@@ -4,7 +4,7 @@
 **Research item:** RT-11 / PLAN §3.3 / `ARCHIVE-ACTION-IDENTITY-01`
 **Status:** Completed for the selected Linux fixture. The wider criterion remains open.
 **Outcome:** Exact ordinary build comparison and a checked action-input discriminator.
-**Decision status:** Exploratory under [ADR-019](../../../draft/adr/019-bidirectional-native-library-abi.md) and [ADR-073](../../../draft/adr/073-unified-imports-and-foreign-calling-conventions.md).
+**Decision status:** Exploratory under [ADR-019](../../../draft/adr/019-bidirectional-native-library-abi.md) and [ADR-073](https://github.com/aivibeflow/VeriLang/blob/85daf7e5593ea150ee325d316bb4e45e8cd370a1/draft/adr/073-unified-imports-and-foreign-calling-conventions.md).
 **Baseline:** `6b5302ce55425fd1a172938040e2d907486f6428`
 **Evidence type:** Executable Toolchain observations, C ABI calls and independently recomputed action fingerprints.
 

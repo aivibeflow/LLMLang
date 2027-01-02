@@ -5,7 +5,7 @@
 - **Experiment** `VCG-MODULAR-WAVE-01`
 - **Status** Completed for the registered nine-arm batch. Both broader criteria remain open.
 - **Baseline** `153976c60f209f761da543f3a8b7e3e3760287f9` on main
-- **Decision status** Exploratory under [ADR-082](../../../draft/adr/082-native-verification-ir-and-vcg.md) and [ADR-083](../../../draft/adr/083-self-hosted-sat-smt-and-certified-proof-checking.md)
+- **Decision status** Exploratory under [ADR-082](https://github.com/aivibeflow/VeriLang/blob/85daf7e5593ea150ee325d316bb4e45e8cd370a1/draft/adr/082-native-verification-ir-and-vcg.md) and [ADR-083](https://github.com/aivibeflow/VeriLang/blob/85daf7e5593ea150ee325d316bb4e45e8cd370a1/draft/adr/083-self-hosted-sat-smt-and-certified-proof-checking.md)
 
 ## Question and registration
 

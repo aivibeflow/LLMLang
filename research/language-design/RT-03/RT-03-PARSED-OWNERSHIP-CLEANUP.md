@@ -4,7 +4,7 @@
 - **Research item** RT-03 and RT-04 · PLAN §1.4 · `PARSED-OWNERSHIP-CLEANUP-01`
 - **Status** Criterion c3 has partial evidence
 - **Outcome** Observed on two exact native source revisions
-- **Decision status** Exploratory, under existing [ADR-052](../../../draft/adr/052-ownership-and-memory-model.md) and [ADR-063](../../../draft/adr/063-structure-cleanup.md)
+- **Decision status** Exploratory, under existing [ADR-052](../../../draft/adr/052-ownership-and-memory-model.md) and [ADR-063](https://github.com/aivibeflow/VeriLang/blob/85daf7e5593ea150ee325d316bb4e45e8cd370a1/draft/adr/063-structure-cleanup.md)
 - **Historical baseline** `f25984aa44fd6294f31c4b1700fb23e963d99f24`
 - **Current applicability reviewed** `e30753e6d1423cb9598368103632b0d37a4ac687`, with no differences in the studied ADRs, server, library and Toolchain inputs
 - **Evidence type** Executable and source review

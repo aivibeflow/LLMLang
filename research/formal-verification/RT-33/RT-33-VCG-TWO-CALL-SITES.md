@@ -3,7 +3,7 @@
 **Registry study ID** `vcg-04-modular-generation`
 **Research item** RT-33 · PLAN §2.7 · `VCG-TWO-CALL-SITES-01`
 **Status** Additional partial evidence for c3 and c4
-**Decision status** Exploratory under accepted [ADR-082](../../../draft/adr/082-native-verification-ir-and-vcg.md) and [ADR-083](../../../draft/adr/083-self-hosted-sat-smt-and-certified-proof-checking.md)
+**Decision status** Exploratory under accepted [ADR-082](https://github.com/aivibeflow/VeriLang/blob/85daf7e5593ea150ee325d316bb4e45e8cd370a1/draft/adr/082-native-verification-ir-and-vcg.md) and [ADR-083](https://github.com/aivibeflow/VeriLang/blob/85daf7e5593ea150ee325d316bb4e45e8cd370a1/draft/adr/083-self-hosted-sat-smt-and-certified-proof-checking.md)
 **Historical baseline** `3970ac7ac8e7a0e2df70bf5278aca3b5629460a8`
 **Current applicability reviewed** `ac1434d2406977a774de23f6625cddfa1461dbd8`, with no changed maintained server or Toolchain inputs or relevant ADRs
 **Evidence type** Ordinary Toolchain, detached executable generation and Lean kernel-checked finite role witnesses

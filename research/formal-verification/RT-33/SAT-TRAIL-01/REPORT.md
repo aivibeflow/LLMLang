@@ -2,7 +2,7 @@
 
 **Registry study ID** `smt-13-19-sat-search` · SAT-TRAIL-01 · 2026-12-25
 **Status** Partial, supported for the measured roster. Executable and abstract
-proof evidence only. No admission change or decision under [ADR-083](../../../../draft/adr/083-self-hosted-sat-smt-and-certified-proof-checking.md).
+proof evidence only. No admission change or decision under [ADR-083](https://github.com/aivibeflow/VeriLang/blob/85daf7e5593ea150ee325d316bb4e45e8cd370a1/draft/adr/083-self-hosted-sat-smt-and-certified-proof-checking.md).
 
 ## Question and registration
 

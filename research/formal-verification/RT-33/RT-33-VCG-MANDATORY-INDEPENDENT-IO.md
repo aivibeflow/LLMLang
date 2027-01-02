@@ -4,7 +4,7 @@
 - **Research item:** RT-33 / VCG-10 c4 / VCG-MANDATORY-INDEPENDENT-IO-01
 - **Status:** Executed one exact mandatory I/O subroute; complete cohort qualification open
 - **Outcome:** Bounded runtime evidence and conditional verification
-- **Decision status:** Existing [ADR-082](../../../draft/adr/082-native-verification-ir-and-vcg.md)
+- **Decision status:** Existing [ADR-082](https://github.com/aivibeflow/VeriLang/blob/85daf7e5593ea150ee325d316bb4e45e8cd370a1/draft/adr/082-native-verification-ir-and-vcg.md)
 - **Baseline:** `9048fc90632ccc58660bcb3f3eebf4dd26ed01c6`, detached sparse worktree
 - **Evidence type:** Executable, source and artifact correspondence
 - **Updated:** 2026-12-19

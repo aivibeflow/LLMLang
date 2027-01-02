@@ -6,7 +6,7 @@
 **Outcome** Bounded agreement across ordinary Toolchain, named Why3 goals, and a kernel-checked finite independent oracle
 **Historical baseline** `173e7ecd67c28ca9717d7d94750e199bdf6d7bc9`
 **Current applicability reviewed** `5d9a94b1bc54b5f8cd81224f10817a56d6011035`, with no changes to the selected server, library, Toolchain or benchmark source inputs
-**Decision status** Exploratory under [ADR-082](../../../draft/adr/082-native-verification-ir-and-vcg.md) and [ADR-083](../../../draft/adr/083-self-hosted-sat-smt-and-certified-proof-checking.md)
+**Decision status** Exploratory under [ADR-082](https://github.com/aivibeflow/VeriLang/blob/85daf7e5593ea150ee325d316bb4e45e8cd370a1/draft/adr/082-native-verification-ir-and-vcg.md) and [ADR-083](https://github.com/aivibeflow/VeriLang/blob/85daf7e5593ea150ee325d316bb4e45e8cd370a1/draft/adr/083-self-hosted-sat-smt-and-certified-proof-checking.md)
 **Evidence type** Ordinary MCP publication, named Why3 and exported Z3 verdicts, Lean kernel and finite native results
 
 ## Question and profile

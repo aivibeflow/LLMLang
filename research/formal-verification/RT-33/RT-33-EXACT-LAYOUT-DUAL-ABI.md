@@ -54,7 +54,7 @@ These observations cover the selected profiles on Linux x86-64, one fixed declar
 
 ## Draft impact and traceability
 
-The comparison advances the [production correspondence gate](../../../PLAN.md#review-and-verification-gates), keeping source identity, backend disposition and executed behavior distinct. The test uses the existing [ABI boundary decision](../../../draft/adr/019-bidirectional-native-library-abi.md) and observes the separation in [ADR-082](../../../draft/adr/082-native-verification-ir-and-vcg.md) between checked source claims and linked target evidence. It makes no change to the required profile or proof gate.
+The comparison advances the [production correspondence gate](../../../PLAN.md#review-and-verification-gates), keeping source identity, backend disposition and executed behavior distinct. The test uses the existing [ABI boundary decision](../../../draft/adr/019-bidirectional-native-library-abi.md) and observes the separation in [ADR-082](https://github.com/aivibeflow/VeriLang/blob/85daf7e5593ea150ee325d316bb4e45e8cd370a1/draft/adr/082-native-verification-ir-and-vcg.md) between checked source claims and linked target evidence. It makes no change to the required profile or proof gate.
 
 The [subsequent Rust metadata study](RT-33-EXACT-RUST-METADATA-PATH.md) replays one exact O3 output and independently varies the input path, working directory and output path.
 

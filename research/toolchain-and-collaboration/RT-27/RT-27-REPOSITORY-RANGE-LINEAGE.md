@@ -3,7 +3,7 @@
 - **Registry study:** `repository-index-round-trip`, criterion c3.
 - **Experiment:** REPOSITORY-RANGE-LINEAGE-01.
 - **Baseline:** `e21fd5b8690515908a767a659b11231f942bf879`.
-- **Decision status:** Research under [ADR-024](../../../draft/adr/024-package-directory-and-protobuf-dumps.md) and [ADR-030](../../../draft/adr/030-per-table-package-dumps.md).
+- **Decision status:** Research under [ADR-024](https://github.com/aivibeflow/VeriLang/blob/85daf7e5593ea150ee325d316bb4e45e8cd370a1/draft/adr/024-package-directory-and-protobuf-dumps.md) and [ADR-030](https://github.com/aivibeflow/VeriLang/blob/85daf7e5593ea150ee325d316bb4e45e8cd370a1/draft/adr/030-per-table-package-dumps.md).
 
 The [earlier range-read experiment](RT-27-REPOSITORY-RANGE-READS.md)
 checks exact indexed reconstruction within several deployed profiles.

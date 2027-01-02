@@ -4,7 +4,7 @@
 - **Experiment:** PROVIDER-TARGET-ORDER-01.
 - **Baseline:** `a2bdd53425e67d6108182174f5cc1df7461d1a8b`.
 - **Evidence:** Executable production Toolchain replay and independent finite resolution.
-- **Decision status:** No change to [ADR-020](../../../draft/adr/020-immutable-objects-and-implhash-calls.md) or [ADR-036](../../../draft/adr/036-canonical-platform-identifiers.md).
+- **Decision status:** No change to [ADR-020](../../../draft/adr/020-immutable-objects-and-implhash-calls.md) or [ADR-036](https://github.com/aivibeflow/VeriLang/blob/85daf7e5593ea150ee325d316bb4e45e8cd370a1/draft/adr/036-canonical-platform-identifiers.md).
 
 ## Question and completion checks
 

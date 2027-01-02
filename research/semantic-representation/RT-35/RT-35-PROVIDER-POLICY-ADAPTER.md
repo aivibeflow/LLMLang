@@ -5,7 +5,7 @@
 - **Baseline** `023b7f5d98db3771dc1b29123c0821b8d3703c42`
 - **Server source** `a2a7aeafc57fea583161ce7ab5b8aa4e7ba56cb1`
 - **Evidence** Executable model-guided clients, ordinary local Toolchain and independently enumerated binding tables
-- **Decision status** Exploratory. The accepted rules are [ADR-020](../../../draft/adr/020-immutable-objects-and-implhash-calls.md) and [ADR-036](../../../draft/adr/036-canonical-platform-identifiers.md).
+- **Decision status** Exploratory. The accepted rules are [ADR-020](../../../draft/adr/020-immutable-objects-and-implhash-calls.md) and [ADR-036](https://github.com/aivibeflow/VeriLang/blob/85daf7e5593ea150ee325d316bb4e45e8cd370a1/draft/adr/036-canonical-platform-identifiers.md).
 
 ## Question and method
 

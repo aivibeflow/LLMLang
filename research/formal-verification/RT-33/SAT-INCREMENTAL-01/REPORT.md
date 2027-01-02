@@ -13,7 +13,7 @@ that answer would have missed all eight unauthorized commits.
 The registered test is “Compare incremental assumptions, scoped learned
 clauses and interruption recovery with fresh solving.” This completes
 that comparison for the finite research reference. It leaves production
-admission and self-hosting under [ADR-083](../../../../draft/adr/083-self-hosted-sat-smt-and-certified-proof-checking.md)
+admission and self-hosting under [ADR-083](https://github.com/aivibeflow/VeriLang/blob/85daf7e5593ea150ee325d316bb4e45e8cd370a1/draft/adr/083-self-hosted-sat-smt-and-certified-proof-checking.md)
 unchanged. The source base is `17ac035a809a40acd5ff17b7b97290075aaaa34e`.
 
 The [Boolean boundary](../RT-33-SAT-BOOLEAN-BOUNDARY.md) timed out at a

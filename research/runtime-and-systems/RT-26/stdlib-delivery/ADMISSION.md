@@ -195,7 +195,7 @@ flowchart TD
    request above before allowing external retries. Keep
    [QueuedRead](../../../../draft/src/server/mediated_read.rs#L122)
    as the single start owner. Charge the outer result under
-   [ADR-057](../../../../draft/adr/057-resource-limits-and-policy.md#L44-L51).
+   [ADR-057](https://github.com/aivibeflow/VeriLang/blob/85daf7e5593ea150ee325d316bb4e45e8cd370a1/draft/adr/057-resource-limits-and-policy.md#L44-L51).
    Do not intercept the inner raw syscall.
 3. **Execution.** Keep blocking calls on an admitted OS thread. For
    coroutine access use a separately typed submission and cooperative

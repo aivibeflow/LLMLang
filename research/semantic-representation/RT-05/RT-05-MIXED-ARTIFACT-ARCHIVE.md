@@ -3,7 +3,7 @@
 - **Scope** — [PLAN §1.1](../../../PLAN.md#11-semantic-program-graph-and-program-representation), [LL-006](../../../PLAN.md#9133-ll-006--decide-artifact-granularity-for-the-initial-spgstore).
 - **Baseline** — `9176a0144c43833b77511af6c1c71bdcea6d6797`.
 - **Status** — Completed for the mixed scalar fixture, with the production archive decision open.
-- **Accepted constraints** — [ADR-020](../../../draft/adr/020-immutable-objects-and-implhash-calls.md), [ADR-027](../../../draft/adr/027-scalar-spg-relational-projection.md), [ADR-028](../../../draft/adr/028-structure-relational-projection.md), [ADR-030](../../../draft/adr/030-per-table-package-dumps.md) and [ADR-069](../../../draft/adr/069-package-verification-run-history.md).
+- **Accepted constraints** — [ADR-020](../../../draft/adr/020-immutable-objects-and-implhash-calls.md), [ADR-027](../../../draft/adr/027-scalar-spg-relational-projection.md), [ADR-028](https://github.com/aivibeflow/VeriLang/blob/85daf7e5593ea150ee325d316bb4e45e8cd370a1/draft/adr/028-structure-relational-projection.md), [ADR-030](https://github.com/aivibeflow/VeriLang/blob/85daf7e5593ea150ee325d316bb4e45e8cd370a1/draft/adr/030-per-table-package-dumps.md) and [ADR-069](https://github.com/aivibeflow/VeriLang/blob/85daf7e5593ea150ee325d316bb4e45e8cd370a1/draft/adr/069-package-verification-run-history.md).
 
 ## Question and design
 

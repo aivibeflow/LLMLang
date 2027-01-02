@@ -71,7 +71,7 @@ Across the 384 native ABI observations per seed, 144 inputs satisfy the selected
 
 ## Limitations and decision boundary
 
-Both benchmark obligations have exact ordinary source evidence and native corroboration for the same finite staged executable scanner. This covers the admitted finite carrier. The earlier instrumented while scanner still has an assumption-only foreign observer, and the pure while source still lacks an ordinary count-and-cost proof. A maintained loop renderer would need invariant, progress, count and cost obligations bound to the actual loop body. Real resource budgets, scheduler effects, machine instruction counts and independently checked Boogie certificates are outside scope. The broader [corpus routing criterion](../../research-management/registry/stage-1.json) remains open under [ADR-082](../../../draft/adr/082-native-verification-ir-and-vcg.md).
+Both benchmark obligations have exact ordinary source evidence and native corroboration for the same finite staged executable scanner. This covers the admitted finite carrier. The earlier instrumented while scanner still has an assumption-only foreign observer, and the pure while source still lacks an ordinary count-and-cost proof. A maintained loop renderer would need invariant, progress, count and cost obligations bound to the actual loop body. Real resource budgets, scheduler effects, machine instruction counts and independently checked Boogie certificates are outside scope. The broader [corpus routing criterion](../../research-management/registry/stage-1.json) remains open under [ADR-082](https://github.com/aivibeflow/VeriLang/blob/85daf7e5593ea150ee325d316bb4e45e8cd370a1/draft/adr/082-native-verification-ir-and-vcg.md).
 
 ## Reproduction and traceability
 

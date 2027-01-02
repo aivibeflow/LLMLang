@@ -12,8 +12,8 @@ The [Boolean adapter](RT-33-SMT-TYPED-COMMAND-PROFILE.md) supplied its own
 command grammar. Here every typed call goes to the maintained server at
 `9e3bb2b35b58a4df4dd5627b1d60a0aa1af069af`. Only the relay, cache layout,
 schedule and differential checks belong to the experiment. No change to
-[ADR-082](../../../draft/adr/082-native-verification-ir-and-vcg.md) or
-[ADR-083](../../../draft/adr/083-self-hosted-sat-smt-and-certified-proof-checking.md)
+[ADR-082](https://github.com/aivibeflow/VeriLang/blob/85daf7e5593ea150ee325d316bb4e45e8cd370a1/draft/adr/082-native-verification-ir-and-vcg.md) or
+[ADR-083](https://github.com/aivibeflow/VeriLang/blob/85daf7e5593ea150ee325d316bb4e45e8cd370a1/draft/adr/083-self-hosted-sat-smt-and-certified-proof-checking.md)
 is proposed.
 
 ## Method and falsifiers

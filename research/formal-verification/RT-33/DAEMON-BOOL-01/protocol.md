@@ -3,8 +3,8 @@
 **Study** [smt-32-37-integration](../../../research-management/registry/stage-2.json),
 c3 open. Prospective partial test on baseline
 `636886c6c72e06d27c17335d4b4afd3ed4b1ee7e`. No observations. No change
-to [ADR-082](../../../../draft/adr/082-native-verification-ir-and-vcg.md)
-or [ADR-083](../../../../draft/adr/083-self-hosted-sat-smt-and-certified-proof-checking.md).
+to [ADR-082](https://github.com/aivibeflow/VeriLang/blob/85daf7e5593ea150ee325d316bb4e45e8cd370a1/draft/adr/082-native-verification-ir-and-vcg.md)
+or [ADR-083](https://github.com/aivibeflow/VeriLang/blob/85daf7e5593ea150ee325d316bb4e45e8cd370a1/draft/adr/083-self-hosted-sat-smt-and-certified-proof-checking.md).
 
 ## Question and boundary
 

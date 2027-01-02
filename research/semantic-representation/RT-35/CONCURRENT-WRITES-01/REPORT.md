@@ -19,7 +19,7 @@ policy and comparing against exhaustive resolution on the active revision.
 The [earlier published races](../PUBLISHED-RACES-01/REPORT.md) exercised
 serial schedules and downstream consumers. Here two local HTTP clients
 actually overlapped calls, with both serial orders as controls. [ADR-020](../../../../draft/adr/020-immutable-objects-and-implhash-calls.md)
-defines exact pins and [ADR-036](../../../../draft/adr/036-canonical-platform-identifiers.md)
+defines exact pins and [ADR-036](https://github.com/aivibeflow/VeriLang/blob/85daf7e5593ea150ee325d316bb4e45e8cd370a1/draft/adr/036-canonical-platform-identifiers.md)
 defines target priority. The three [client policies](../RT-35-PROVIDER-POLICY-ADAPTER.md)
 remain research choices. RT-25 addresses allocator choice separately.
 
