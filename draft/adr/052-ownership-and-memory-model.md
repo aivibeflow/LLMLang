@@ -3,9 +3,8 @@
 - **Status** — Accepted
 - **Accepted** — 2026-12-08
 - **Date** — 2026-11-30
-- **Scope** — Ownership, borrowing, thread transfer, shared mutation, atomic memory ordering, and compiler and verifier obligations
-- **Related decisions** — [Native ABI](019-bidirectional-native-library-abi.md) · [Language versions](038-composite-language-version.md) · [Unified compilation and verification](037-scalar-contract-language.md#unified-compilation-and-verification) · [Primitive contracts](040-native-primitive-contracts.md) · [Threads and coroutines](053-threads-coroutines-and-local-storage.md)
 - **Design sources** — [RT-04 ownership alternatives](../../research/language-design/RT-04/RT-04-TYPE-EFFECT-OWNERSHIP-AND-CAPABILITY-ALTERNATIVES.md) · [Concurrent mutable state](../../research/language-design/RT-04/RESEARCH-SCENARIO-61-CONCURRENT-MUTABLE-STATE-AND-MEMORY-MODEL.md) · [RT-13 lowering obligations](../../research/compiler-and-translation/RT-13/RESEARCH-SCENARIO-116-ATOMIC-BACKEND-LOWERING-OBLIGATIONS.md) · [Rust atomic module](https://doc.rust-lang.org/stable/std/sync/atomic/) · [C++20 reference text N4861](https://timsong-cpp.github.io/cppwp/n4861/atomics.order)
+- **Scope** — Ownership, borrowing, shared memory, atomics, and memory effects of scoped foreign operations.
 
 ## Context
 

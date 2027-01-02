@@ -3,15 +3,14 @@
 - **Status** — Accepted
 - **Accepted** — 2026-11-30
 - **Date** — 2026-11-30
-- **Scope** — Linux x86-64 syscall wrapper assumptions and interval checks
-- **Related decisions** — [Builtin visibility](034-built-in-function-prefix.md) · [Native primitive contracts](040-native-primitive-contracts.md) · [Function target scopes](035-platform-specific-bindings.md#function-implementation-scopes)
 - **Design source** — [RT-10 evidence ladder and I/O modeling](../../research/runtime-and-systems/RT-10/POSIX-RUNTIME-ARCHITECTURE.md)
+- **Scope** — The Linux syscall catalog, exact native correspondence, and recorded kernel result domains.
 
 ## Decision
 
 The `syscalls` package stores the Linux system-call contracts in its SPG
 `contracts` and `contract_rules` tables. Each syscall boundary contract is
-a `function` contract with one `syscall_boundary` rule. Its package encoding is specified by [ADR-024](024-package-directory-and-protobuf-dumps.md#syscall-boundary-rule-records).
+a `function` contract with one `syscall_boundary` rule. Its package encoding is specified by [the package codec](../spec/unified-spg-profile.md#syscall-boundary-rule-records).
 The rule has a graph edge to that wrapper. It describes the operating-system
 boundary reached by the wrapper. Calls still use the wrapper's SPG
 provided and required contract identities.
@@ -25,29 +24,9 @@ preserves the contract rows.
 
 ### Descriptor ownership boundary for 0006 and 0008
 
-The 2026-12-26 19:43:49 MSK decision accepts only D of the
-[application proposal](https://github.com/aivibeflow/LLMLang/blob/84b80f0f8c84d7cab75d5b187603e6373fe2abd7/draft/reports/proposal-059-linux-application-roles.md)
-at `fd0f47ac90991fc339db5b570c57fe9698af79f7`.
-[ADR-065](065-affine-resource-contracts.md) governs the conditional
-ownership consequences of independently proven pipe2, socket and accept
-success. A signed raw word, copied output, modeled branch or historical
-wrapper supplies no such evidence. Failure issues no owner. The decision
-adds no syscall fact or provider. Each role still needs its own exact
-correspondence, contracts and target evidence. Foreign memory and process
-authority remain separate. No duplication or replacement operation is
-authorized by this amendment.
+Provider evidence establishes only the recorded syscall boundary. The verified operation and outcome are the inputs required by the applicable [ownership](065-affine-resource-contracts.md#linux-application-descriptor-ownership-d) or [memory](052-ownership-and-memory-model.md#linux-x86-64-synchronous-pipe2-and-poll-frames) rule. A raw return word alone cannot establish correspondence.
 
-### Conditional pipe and poll memory
-
-The separate 2026-12-26 20:11:22 MSK decision accepts the
-[ADR-052](052-ownership-and-memory-model.md) pair and pollfd axioms
-only. Apply them to independently established operations and final
-outcomes. They cannot establish the identity of the invoked primitive,
-argument adaptations, actual kernel dispatch, result domain, effects
-or a provider contract. A signed word or output value alone confers
-no acquisition. No other role gains a memory premise here. Keep an
-unmatched boundary unsupported even when its proposed ABI matches
-the register plan.
+<a name="conditional-pipe-and-poll-memory"></a>
 
 ### Conditional dispatch for 0006
 

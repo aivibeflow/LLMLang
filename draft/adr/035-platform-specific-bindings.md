@@ -2,6 +2,7 @@
 
 - **Status** — Accepted design
 - **Source decisions** — [ADR-035](https://github.com/aivibeflow/VeriLang/blob/85daf7e5593ea150ee325d316bb4e45e8cd370a1/draft/adr/035-platform-specific-bindings.md) · [ADR-036](https://github.com/aivibeflow/VeriLang/blob/85daf7e5593ea150ee325d316bb4e45e8cd370a1/draft/adr/036-canonical-platform-identifiers.md) · [ADR-050](https://github.com/aivibeflow/VeriLang/blob/85daf7e5593ea150ee325d316bb4e45e8cd370a1/draft/adr/050-function-target-scopes.md)
+- **Scope** — Target selectors, binding precedence, and the declared scopes of implementations.
 
 ## Decision
 
@@ -19,8 +20,7 @@ for that column.
 
 The primary key is `(version_hash, interface_hash, arch, os)`. Each key is
 unique. Within a version, a qualified public name identifies one interface
-revision across all its binding rows. The content-addressed `VersionHash` covers both target columns and the implementation hash of each selected row. The repository
-profile defines the physical encoding.
+revision across all its binding rows. The selected row identifies the provider by `impl_hash`.
 
 ### Allowed build targets
 
@@ -142,21 +142,7 @@ platform-independent functions.
 
 ### Source-only publication scope
 
-For C11 or Rust source-only publication, identify the requested roots
-and check each member separately under `("", "c-lang")` or
-`("", "rust-lang")`. Use those OS-specific rows to restrict a binding
-to one member. A binding can narrow a portable function to that member.
-Keep the function's full declared scope for its body proof. A package
-claiming both members must satisfy both selections independently.
-
-A source-only result covers just the resolved source member and roots.
-It cannot publish an unchecked universal binding or participate in native
-fallback. Two empty columns still cover all matching targets. Neither an
-execution host nor a source-only request narrows such a row. Changing
-function scope requires a new implementation identity. Never relabel a
-Linux implementation or reuse its evidence without matching premises.
-Preserve exact direct-call restrictions and binding priority. See the
-[source admission rule](076-target-profile-capability-bitset.md#source-only-publication).
+Match source-emission bindings independently for each requested member. Evaluate body proofs against the function's full declared scope. Use [ADR-076](076-target-profile-capability-bitset.md#source-only-publication) for admission of the resulting source publication.
 
 ### Validation
 

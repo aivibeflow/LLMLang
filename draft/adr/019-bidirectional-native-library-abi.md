@@ -2,6 +2,7 @@
 
 - **Status** — Accepted design
 - **Source decisions** — [ADR-019](https://github.com/aivibeflow/VeriLang/blob/85daf7e5593ea150ee325d316bb4e45e8cd370a1/draft/adr/019-bidirectional-native-library-abi.md) · [ADR-025](https://github.com/aivibeflow/VeriLang/blob/85daf7e5593ea150ee325d316bb4e45e8cd370a1/draft/adr/025-optional-embedded-library-contract.md)
+- **Scope** — Native import and export interoperability and contract metadata embedded in shared libraries.
 
 ## Decision
 
@@ -26,6 +27,39 @@ bootstrap incomplete profiles. Explicit foreign imports support external
 libraries and independently built ABI fixtures. Publish each artifact's
 runtime dependencies and their initialization and cleanup requirements.
 [Primitive admission](034-built-in-function-prefix.md) · [ADR-023](023-immutable-components-and-toolchain-compatibility.md)
+
+## Foreign declarations and calling conventions
+
+Declare `callingConvention` on every foreign function and include it in canonical implementation identity.
+
+```json
+{"canonicalBody":{"foreign":{"library":"System","type":"shared_library_only","symbol":"write","callingConvention":"C"}}}
+```
+
+`C` means the target's default C calling convention. Define precise
+semantics for each additional convention. The
+[unified profile](../spec/unified-spg-profile.md#43-functions) specifies
+the supported conventions and restrictions by edition.
+Reject unsupported or incompatible conventions without fallback.
+Different symbols in the same library can use different conventions.
+Function pointers and callbacks crossing the native boundary must retain
+compatible convention information in their ABI/type representation.
+
+Compute the concrete Function ABI Contract during build from the full target profile, calling convention, exact signature and target-selected layouts. Account for argument/result passing, alignment, data model, variadic rules where supported, and ABI attributes; do not treat OS and architecture alone as a sufficient ABI specification. The logical library name resolves to a target-compatible provider through deterministic toolchain configuration; no silent host substitution. Identical library names do not prove ABI or behavioral compatibility. Record the resolved provider identity, ABI, symbol and relevant assumptions in build receipts and verification evidence. Foreign implementation claims remain external assumptions unless established by applicable evidence.
+
+Express each external ABI guarantee used by a source proof in the contract
+of the corresponding function declared in the LLMLang package. Keep OS
+and architecture specifics out of universal built-in semantics. For the
+declared scope, treat the guarantee as an explicit `ASSUMED` axiom after
+checking the callee's preconditions at the call site. Carry the exact
+assumption into the proof result. This conditional proof leaves the
+external implementation unproved. Derive the concrete Function ABI
+Contract at build time and retain all separate provider and execution
+checks.
+
+Version the classification formula per target in each Function ABI Contract. For `macos-aarch64-c` formula 2, `variadic_after` splits the named signature prefix from the anonymous arguments. Apply the ordinary Darwin register and spill rules to the prefix. Put each admitted, explicitly promoted anonymous scalar or pointer in an eight-byte, eight-aligned slot after the named argument spills, even when registers are free. Record each anonymous slot's offset from the outgoing argument area and its size separately from the argument's own size and alignment. Linux x86-64 System V keeps formula 1. Historical receipts retain their recorded data. Active builds compare the resolved ABI contract with the expected receipt and reject a stale formula or placement.
+
+A checked LLMLang callable contract does not supply or change a native callback's ABI, calling convention, or capture lifetime. Resolve the signature and contract references through the pinned closure, and validate any foreign adaptation at its own boundary. See [the checked callback source syntax](077-checked-callback-contract-syntax.md).
 
 ## Validation required before claiming support
 

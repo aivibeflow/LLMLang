@@ -3,9 +3,8 @@
 - **Status** — Accepted
 - **Accepted** — 2026-11-29
 - **Date** — 2026-11-29
-- **Scope** — Floating-point predicate semantics, proof obligations, and verification evidence
-- **Related decisions** — [Verification backends](018-formal-verification-backends.md) · [Function contracts](037-scalar-contract-language.md) · [Language versions](038-composite-language-version.md) · [Unified verification](037-scalar-contract-language.md#unified-compilation-and-verification) · [Floating-point formats](043-versioned-binary-floating-point-formats.md)
 - **Design sources** — [RT-03 floating-point reproducibility](../../research/language-design/RT-03/RESEARCH-SCENARIO-78-FLOATING-POINT-REPRODUCIBILITY-AND-IEEE-EDGES.md) · [RT-07 formal verification](../../research/formal-verification/RT-07/LLMLang-FORMAL-VERIFICATION.md)
+- **Scope** — Floating-point predicates, conformance and refinement checks, and their proof evidence.
 
 ## Context
 

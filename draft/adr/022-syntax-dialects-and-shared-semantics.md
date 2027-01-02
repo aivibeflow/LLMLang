@@ -4,8 +4,8 @@
 - **Accepted** — 2026-11-25
 - **Date** — 2026-11-25
 - **Decision owners** — LLMLang project
-- **Scope** — Source syntax dialects, frontend conformance, and semantic identity
 - **Related research** — [RT-31 layer boundaries](../../research/language-design/RT-31/RT-31-SYNTAX-AND-SEMANTIC-LAYER-BOUNDARIES-2026-11-25.md) · [Cross-profile SPG comparison](../../research/language-design/RT-31/RT-31-CROSS-PROFILE-SPG-2026-11-24.md) · [Frontend contract](../../research/language-design/RT-31/RT-31-FRONTEND-CONTRACT-2026-11-25.md)
+- **Scope** — Source dialects, shared language semantics, and translation between dialects.
 
 ## Context
 

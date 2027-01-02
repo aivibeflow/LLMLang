@@ -2,6 +2,7 @@
 
 - **Status** — Accepted design
 - **Source decisions** — [ADR-049](https://github.com/aivibeflow/VeriLang/blob/85daf7e5593ea150ee325d316bb4e45e8cd370a1/draft/adr/049-simd-through-builtin.md) · [ADR-051](https://github.com/aivibeflow/VeriLang/blob/85daf7e5593ea150ee325d316bb4e45e8cd370a1/draft/adr/051-verify-sse-intrinsics.md) · [ADR-055](https://github.com/aivibeflow/VeriLang/blob/85daf7e5593ea150ee325d316bb4e45e8cd370a1/draft/adr/055-neon-sve-amx-sme-vnni.md)
+- **Scope** — SIMD library operations, native vector and matrix instruction contracts, and dispatch.
 
 ## Decision
 

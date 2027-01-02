@@ -2,6 +2,7 @@
 
 - **Status** — Accepted design
 - **Source decisions** — [ADR-018](https://github.com/aivibeflow/VeriLang/blob/85daf7e5593ea150ee325d316bb4e45e8cd370a1/draft/adr/018-formal-verification-backends.md) · [ADR-082](https://github.com/aivibeflow/VeriLang/blob/85daf7e5593ea150ee325d316bb4e45e8cd370a1/draft/adr/082-native-verification-ir-and-vcg.md) · [ADR-083](https://github.com/aivibeflow/VeriLang/blob/85daf7e5593ea150ee325d316bb4e45e8cd370a1/draft/adr/083-self-hosted-sat-smt-and-certified-proof-checking.md)
+- **Scope** — Verification IR, generation of obligations, solver routing, and independent evidence admission.
 
 ## Decision
 
@@ -32,8 +33,6 @@ flowchart LR
 The diagram shows the selected workflow. A backend result supports a source claim only when the translation correspondence and evidence meet policy. Record the exact subject revision, numeric or execution profile, assumptions, provider and dependency identities, backend and translator versions, and evidence artifact.
 
 Report a claim as proved once its mandatory obligations and assumptions are discharged. Report open premises as conditional when the implication has been established. Confirm a counterexample against source semantics before reporting a source violation. Use `UNKNOWN` for inconclusive runs, including exhausted solver limits, `UNSUPPORTED` when no eligible route exists, and `ERROR` for tool or pipeline failures. Report finite-model results with their bounds.
-
-
 
 ## Native verification IR and condition generation
 

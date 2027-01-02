@@ -4,7 +4,7 @@
 - **Accepted** — 2026-12-15
 - **Date** — 2026-12-15
 - **Decision owners** — LLMLang project
-- **Scope** — Future LLVM backend. This ADR neither changes the current Rust bootstrap nor enables LLVM work in #1069.
+- **Scope** — Size-aware optimization decisions in the LLVM backend.
 
 ## Context
 

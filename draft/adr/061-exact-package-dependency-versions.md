@@ -2,6 +2,7 @@
 
 - **Status** — Accepted design
 - **Source decisions** — [ADR-061](https://github.com/aivibeflow/VeriLang/blob/85daf7e5593ea150ee325d316bb4e45e8cd370a1/draft/adr/061-exact-package-dependency-versions.md) · [ADR-073](https://github.com/aivibeflow/VeriLang/blob/85daf7e5593ea150ee325d316bb4e45e8cd370a1/draft/adr/073-unified-imports-and-foreign-calling-conventions.md) · [ADR-075](https://github.com/aivibeflow/VeriLang/blob/85daf7e5593ea150ee325d316bb4e45e8cd370a1/draft/adr/075-content-addressed-binding-versions.md)
+- **Scope** — Package selections, exact import declarations, provider resolution, and publication identity.
 
 ## Dependency resolution
 
@@ -21,8 +22,6 @@ exist elsewhere. If two required paths pin different versions of the same
 package, reject the conflict and identify both paths and pins. Matching
 paths share the same package instance. Never search history for an
 alternative, select by import order, or substitute a newer version.
-
-
 
 Require the same edition and language component registry digest throughout the selected graph. Matching paths share initialization; confirm it runs once for each relevant package static. Apply the publication and replay rules below to atomic replacement and historical replay.
 
@@ -201,36 +200,7 @@ These are principal calls, not exhaustive dependency lists. In the motivating hi
 
 #### Calling convention belongs to the foreign declaration
 
-Do not store abi or callingConvention in IMPORTS. Require callingConvention on every foreign function declaration; include it in canonical implementation identity.
-
-```json
-{"canonicalBody":{"foreign":{"library":"System","type":"shared_library_only","symbol":"write","callingConvention":"C"}}}
-```
-
-`C` means the target's default C calling convention. Define precise
-semantics for each additional convention. The
-[unified profile](https://github.com/aivibeflow/LLMLang-neuroslope/blob/fa48200a20f0bf6462a2052d66670275467b5ea9/draft/spec/unified-spg-profile.md#43-functions) specifies
-the supported conventions and restrictions by edition.
-Reject unsupported or incompatible conventions without fallback.
-Different symbols in the same library can use different conventions.
-Function pointers and callbacks crossing the native boundary must retain
-compatible convention information in their ABI/type representation.
-
-Compute the concrete Function ABI Contract during build from the full target profile, calling convention, exact signature and target-selected layouts. Account for argument/result passing, alignment, data model, variadic rules where supported, and ABI attributes; do not treat OS and architecture alone as a sufficient ABI specification. The logical library name resolves to a target-compatible provider through deterministic toolchain configuration; no silent host substitution. Identical library names do not prove ABI or behavioral compatibility. Record the resolved provider identity, ABI, symbol and relevant assumptions in build receipts and verification evidence. Foreign implementation claims remain external assumptions unless established by applicable evidence.
-
-Express each external ABI guarantee used by a source proof in the contract
-of the corresponding function declared in the LLMLang package. Keep OS
-and architecture specifics out of universal built-in semantics. For the
-declared scope, treat the guarantee as an explicit `ASSUMED` axiom after
-checking the callee's preconditions at the call site. Carry the exact
-assumption into the proof result. This conditional proof leaves the
-external implementation unproved. Derive the concrete Function ABI
-Contract at build time and retain all separate provider and execution
-checks.
-
-Version the classification formula per target in each Function ABI Contract. For `macos-aarch64-c` formula 2, `variadic_after` splits the named signature prefix from the anonymous arguments. Apply the ordinary Darwin register and spill rules to the prefix. Put each admitted, explicitly promoted anonymous scalar or pointer in an eight-byte, eight-aligned slot after the named argument spills, even when registers are free. Record each anonymous slot's offset from the outgoing argument area and its size separately from the argument's own size and alignment. Linux x86-64 System V keeps formula 1. Historical receipts retain their recorded data. Active builds compare the resolved ABI contract with the expected receipt and reject a stale formula or placement.
-
-A checked LLMLang callable contract does not supply or change a native callback's ABI, calling convention, or capture lifetime. Resolve the signature and contract references through the pinned closure, and validate any foreign adaptation at its own boundary. See [the checked callback source syntax](077-checked-callback-contract-syntax.md).
+Import slots select providers and carry neither an ABI nor a calling convention. [ADR-019](019-bidirectional-native-library-abi.md#foreign-declarations-and-calling-conventions) defines those properties at the symbol boundary.
 
 ### Migration and implementation plan
 
@@ -287,7 +257,7 @@ Hash the versioned, domain-separated canonical projection of the selected manife
         sorted tagged semantic roots
     )
 
-The canonical projection includes the package’s language edition. The historical preimage key `profile` is derived from `manifest.pb` and is not a stored selection field under [ADR-024](024-package-directory-and-protobuf-dumps.md).
+The version preimage takes its edition input from the owning package manifest.
 The registry digest has no separate field in this projection. It enters
 `FunctionSignatureHash` together with the edition and signature text.
 Consequently a change to the registry can affect `VersionHash` through

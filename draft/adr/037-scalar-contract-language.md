@@ -2,6 +2,7 @@
 
 - **Status** — Accepted design
 - **Source decisions** — [ADR-037](https://github.com/aivibeflow/VeriLang/blob/85daf7e5593ea150ee325d316bb4e45e8cd370a1/draft/adr/037-scalar-contract-language.md) · [ADR-039](https://github.com/aivibeflow/VeriLang/blob/85daf7e5593ea150ee325d316bb4e45e8cd370a1/draft/adr/039-unified-compilation-and-contract-verification.md) · [ADR-086](https://github.com/aivibeflow/VeriLang/blob/85daf7e5593ea150ee325d316bb4e45e8cd370a1/draft/adr/086-function-case-proofs.md) · [ADR-087](https://github.com/aivibeflow/VeriLang/blob/85daf7e5593ea150ee325d316bb4e45e8cd370a1/draft/adr/087-typed-exit-projections.md) · [ADR-091](https://github.com/aivibeflow/VeriLang/blob/85daf7e5593ea150ee325d316bb4e45e8cd370a1/draft/adr/091-conditional-function-effects.md)
+- **Scope** — Function contract rules, their interpretation, and conformance of compiled functions.
 
 ## Contract semantics and shared compilation pipeline
 
@@ -12,8 +13,6 @@ The grammar below describes the scalar predicate fragment. Apply later accepted 
 ## Scalar rules and predicate grammar
 
 ### Decision
-
-[ADR-076](076-target-profile-capability-bitset.md) defines the edition-gated static rule `only_features` for any contract kind. Its canonical textual feature set participates in contract identity and is checked over the executable subject's exact reachable closure. It is not a scalar Boolean predicate. Register the adopting rule and encoding before interpreting it in an edition.
 
 | Rule kind | Required fields besides `kind` | Meaning |
 | --- | --- | --- |
@@ -324,7 +323,9 @@ cases under their execution policy. Publication requires evidence for
 every required obligation under the applicable policy. Preserve the
 prior snapshot and dump when that check fails.
 
-#### Storage and migration
+<a name="storage-and-migration"></a>
+
+#### Contract identity and attachment
 
 The `CONTRACTS` row has `contract_hash` (digest and primary key),
 `contract_kind` (required string, one of `function`, `structure`, or
@@ -344,15 +345,7 @@ when its rules type-check in each context. Report typed Contract IR by
 `ImplHash` and `ContractHash`. Verification evidence applies to the exact
 implementation and obligation.
 
-The `INTERFACES` row has `interface_hash` (digest and primary key), `name`
-(required string), and `public_contract_hash` (required foreign key to a
-function contract). Its identity covers the name and public contract hash.
-A binding selects the implementation and supplies its callable signature.
-Bindings of the same interface can have different signatures. Applying a
-binding type-checks public rules against the selected implementation for
-supported signatures. Verification checks refinement in that same context
-before publication. Through MCP, `put_contract` takes rules and
-`put_interface` takes a name and public contract reference.
+Check a public contract in the signature of the selected binding. Its rule set may apply to multiple signatures when it type-checks against each.
 
 ### Alternatives and consequences
 
@@ -401,10 +394,6 @@ checks independent scalar obligations. The native trust policy and the
 distinction between formal evidence and finite process observations are
 specified in [ADR-040](040-native-primitive-contracts.md) and
 [ADR-032](032-program-package-main.md#executable-process-cases).
-
-### Static initialization under ADR-062
-
-Resolve the selected pure nullary call and verify its exact result, refinement, construction, termination and infallibility before installing any value. Track only consumed premises for reuse.
 
 ## Typed exit projections and pure result matching
 
@@ -611,12 +600,6 @@ edition. Keep existing refusals for unsupported cases.
 ### Decision
 
 Allow a function contract to specify, for each permitted return, which caller-visible bytes may change, which become initialized, and what happens to each existing affine authority. Apply the same relation to a checked source body and to a separately authorized external assumption.
-
-### Existing rules remain in force
-
-* The [architecture RFC](https://github.com/aivibeflow/LLMLang-neuroslope/blob/fa48200a20f0bf6462a2052d66670275467b5ea9/draft/RFC.md) and ADR-061 place external guarantees in package functions. A scoped external guarantee is an explicit `ASSUMED` premise. Universal primitives stay independent of platform details.
-* ADR-037 lines 69–76, 138–156 and 278–284 retain scalar outcome semantics and require a separate decision for memory and effects. In `draft/src/server/changes.rs`, `check_foreign_scalar_predicates` compiles four scalar rule kinds for supported signatures. This does not check footprints or grant assumptions.
-* ADR-052 governs access and lifetimes. ADR-065 governs authority and cleanup. ADR-040 keeps provider evidence separate. No dependency on proposed ADR-085 composition. Existing state contracts, scheduling rules, `abi_result_range`, and the target restrictions on `foreign_effect` and `foreign_abi` in `draft/src/library/c_abi.rs` stay intact.
 
 ### Rule
 

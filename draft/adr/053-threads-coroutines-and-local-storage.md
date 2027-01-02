@@ -2,6 +2,7 @@
 
 - **Status** — Accepted design
 - **Source decisions** — [ADR-053](https://github.com/aivibeflow/VeriLang/blob/85daf7e5593ea150ee325d316bb4e45e8cd370a1/draft/adr/053-threads-coroutines-and-local-storage.md) · [ADR-071](https://github.com/aivibeflow/VeriLang/blob/85daf7e5593ea150ee325d316bb4e45e8cd370a1/draft/adr/071-heavy-fiber-scheduling.md)
+- **Scope** — Thread and task execution, local storage, cancellation and scheduling of stackful work.
 
 ## Decision
 
@@ -248,33 +249,7 @@ Synchronous calls into C and their callbacks stay in the originating execution i
 
 ### Program entry and process cases
 
-The ordinary `main` binding keeps the synchronous signatures specified
-by ADR-032, `() -> ExitStatus` and `(args: LaunchArgs) -> ExitStatus`.
-The server rejects an `async` or `effects(suspends)` implementation
-as the ordinary entry point. Startup does not implicitly create an
-executor or adapt either callable kind to `main`. The direct-entry
-startup mode remains governed by its own ABI and has no process-case
-attachment under this decision.
-
-A synchronous `main` can enter an executor through an explicit,
-non-suspending runtime call. That call drives work on the calling thread
-or waits for other workers to make progress. It cannot block the only
-worker needed to execute the awaited task. When `main` waits on
-structured work, its scope settles before the terminal outcome becomes
-available to `main`. Cancellation of that work is a task outcome.
-Application code explicitly maps that outcome to an `ExitStatus` and
-any output it promises. The runtime reserves no process exit code
-for task cancellation.
-
-A `process_case` attaches only to the provided or public contract of
-the exact selected ordinary `main` binding under ADR-032. The task
-entry, its callable contract, and a caller's required contract do not
-accept a process case. The case observes process input, outputs, and
-exit using the existing bounds and permission rules. A harness timeout
-is a process-case failure. It is not a task cancellation signal or
-evidence that task cleanup ran. Passing process cases still give finite
-process evidence. Report it separately from formal results. [Entry
-binding](032-program-package-main.md) · [Process-case execution](032-program-package-main.md#executable-process-cases)
+A synchronous application can enter its executor explicitly. The driving or waiting thread must leave a worker able to run the awaited task. A structured scope settles before its terminal outcome reaches the process entry function. The application maps outcomes to process status and output.
 
 ### Porting library code
 

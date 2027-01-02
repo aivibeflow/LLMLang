@@ -2,6 +2,7 @@
 
 - **Status** — Accepted design
 - **Source decisions** — [ADR-021](https://github.com/aivibeflow/VeriLang/blob/85daf7e5593ea150ee325d316bb4e45e8cd370a1/draft/adr/021-structures-and-data-layout.md) · [ADR-028](https://github.com/aivibeflow/VeriLang/blob/85daf7e5593ea150ee325d316bb4e45e8cd370a1/draft/adr/028-structure-relational-projection.md) · [ADR-068](https://github.com/aivibeflow/VeriLang/blob/85daf7e5593ea150ee325d316bb4e45e8cd370a1/draft/adr/068-network-byte-order-in-structure-layouts.md)
+- **Scope** — Record declarations, logical identity, target layout, and layout selection.
 
 ## Logical structure and ABI boundary
 
@@ -11,13 +12,9 @@ Check the function ABI separately from data layout. At a native import or export
 
 The structure projection is reconstructible from package records and pinned dependencies. Validate exact declaration and contract references, canonical names and field sequences, and the complete dependency closure before atomically publishing structure and function selections. Existing immutable selections retain their exact pins.
 
-### Shared contract storage
+<a name="shared-contract-storage"></a>
 
-Extend the existing `CONTRACTS` and `CONTRACT_RULES` relations from ADR-027. Add `contract_kind` with values `function`, `structure`, and `domain`. Function rules are checked against their exact subjects under ADR-037. Structure and domain contracts use a `state_signature` that declares the names and types of the state variables used by their rules. A structure contract can declare `self` by its required named fields and their types, so its hash can be computed before the owning `StructImplHash`. Validate that requirement against the declaration at attachment time. Apply the same acyclic dependency requirement to any other state variables.
-
-Store normalized invariant and transition rules in `CONTRACT_RULES` with a typed predicate and a check boundary where required by the profile. A transition predicate can refer to the before and after state declared by the profile. Use the contract identity rules in ADR-037. State contract identity includes kind, owning language definition, state signature, and sorted unique rule hashes. Rule identity includes kind, typed predicate, and any check boundary. Preserve clause provenance according to ADR-026.
-
-Each declaration has at most one directly attached contract of kind `structure`. That contract can contain multiple rules. Inherited, embedded, specialized, and domain obligations continue to apply through the relevant SPG relations under ADR-026. A domain contract can cover several structures.
+State contract attachments use the [contract relations](026-structure-contracts-and-invariant-verification.md#shared-contract-storage).
 
 ## Decision
 
@@ -93,7 +90,7 @@ types for execution.
 | `LayoutDescriptor` | No new columns. The array occupies one entry in `field_offsets`. Use the target C scalar alignment and stride, with total member size given by checked multiplication of length and element stride. The containing layout still derives size, alignment, padding, and array stride by the target's record layout rules. Reject a nested `layout_hash` or any explicit `byte_order` on the array field. |
 | `structure_types` and `structure_bindings` | No new columns or key changes. A staged `type_hash` identifies exactly one `layout_hash`. Reject a structure binding whose selected declaration or transitive inline member or parent declaration contains a fixed scalar array in this increment. |
 
-Use [ADR-024](024-package-directory-and-protobuf-dumps.md#fixed-scalar-array-records) for the wire encoding. The full array member kind, including the element and length, appears in
+Use [the package codec](../spec/unified-spg-profile.md#fixed-scalar-array-records) for the wire encoding. The full array member kind, including the element and length, appears in
 the appropriate shape and declaration preimages. Use
 `llmlang-structure-shape/v2`, `llmlang-structure-declaration/v2`,
 `llmlang-structure-layout/v2`, and `llmlang-structure-type/v3` for

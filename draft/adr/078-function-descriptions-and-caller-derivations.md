@@ -2,8 +2,7 @@
 
 - **Status** — Accepted on 2026-12-10
 - **Date** — 2026-12-10
-- **Scope** — SPG authoring metadata, publication, and discovery
-- **Related** — [SPG projection](027-scalar-spg-relational-projection.md), [caller evidence](029-caller-scoped-verification-obligations.md), [MCP authoring](015-toolchain-server-semantic-api.md#workspace-and-package-authoring), [canonical body identity](020-immutable-objects-and-implhash-calls.md#canonical-bodies-and-duplicate-discovery), [publication identity](061-exact-package-dependency-versions.md#content-addressed-versions-and-replay), [semantic discovery research](../../research/semantic-representation/RT-35/RT-35-SEMANTIC-FUNCTION-DISCOVERY-AND-RETRIEVAL.md)
+- **Scope** — Function descriptions, provenance of caller derivations, and their publication and visibility.
 
 ## Context
 

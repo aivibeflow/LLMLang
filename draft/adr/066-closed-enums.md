@@ -2,6 +2,7 @@
 
 - **Status** — Accepted design
 - **Source decisions** — [ADR-066](https://github.com/aivibeflow/VeriLang/blob/85daf7e5593ea150ee325d316bb4e45e8cd370a1/draft/adr/066-closed-enums.md) · [ADR-067](https://github.com/aivibeflow/VeriLang/blob/85daf7e5593ea150ee325d316bb4e45e8cd370a1/draft/adr/067-utf8-constant-values.md)
+- **Scope** — Declared constants, enum values, and the source semantics of named UTF-8 constants.
 
 ## Decision
 
@@ -63,7 +64,7 @@ participates in the record's structural identity and derived layout.
 
 ### Persistence
 
-Use [ADR-024](024-package-directory-and-protobuf-dumps.md#constant-records) for the package encoding of literals and enums. MCP and graph operations expose the logical `kind`, `type`, `value`, `copy_policy`, and `variants` values.
+Use [the package codec](../spec/unified-spg-profile.md#constant-records) for the package encoding of literals and enums. MCP and graph operations expose the logical `kind`, `type`, `value`, `copy_policy`, and `variants` values.
 
 ### Native representation
 
@@ -181,7 +182,7 @@ from the decoded declaration.
 
 #### Repository encoding
 
-Use the edition-gated UTF-8 encoding in [ADR-024](024-package-directory-and-protobuf-dumps.md#utf-8-constant-encoding).
+Use the edition-gated UTF-8 encoding in [the package codec](../spec/unified-spg-profile.md#utf-8-constant-encoding).
 
 #### Edition compatibility and migration
 

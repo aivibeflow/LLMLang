@@ -2,9 +2,8 @@
 
 - **Status** — Accepted
 - **Accepted** — 2026-12-08
-- **Scope** — Scheduling bounds for callable contracts, coroutine and OS-thread operations, and native syscall evidence
-- **Related decisions** — [Threads, coroutines, and local storage](053-threads-coroutines-and-local-storage.md) · [Caller-scoped obligations](029-caller-scoped-verification-obligations.md) · [Language editions](038-composite-language-version.md) · [Native primitives](040-native-primitive-contracts.md) · [Function target scopes](035-platform-specific-bindings.md#function-implementation-scopes) · [Linux syscall result domains](059-linux-syscall-result-domains.md) · [Verification run history](029-caller-scoped-verification-obligations.md#run-history-and-reuse)
 - **Design sources** — [Scheduler fairness and liveness](../../research/runtime-and-systems/RT-10/RESEARCH-SCENARIO-94-SCHEDULER-FAIRNESS-AND-LIVENESS.md)
+- **Scope** — Scheduling-effect bounds, their contract notation, and transitive checking.
 
 ## Context
 
@@ -93,7 +92,7 @@ available if their actual invocation paths do not wait.
 
 Use the existing function `contracts` and `contract_rules` records.
 Add one rule kind `scheduling_effects`, with exactly one such rule per
-function contract, no error label or dynamic check boundary, and the wire encoding specified by [ADR-024](024-package-directory-and-protobuf-dumps.md#scheduling-effect-rule-records). The rule uses the existing rule primary key,
+function contract, no error label or dynamic check boundary, and the wire encoding specified by [the package codec](../spec/unified-spg-profile.md#scheduling-effect-rule-records). The rule uses the existing rule primary key,
 contract reference, and graph relationships; the normal rule and
 contract hashing consumes the normalized rule, never the source
 spelling. The current unified repository admits this arm.

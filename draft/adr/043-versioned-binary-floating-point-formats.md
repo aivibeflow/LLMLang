@@ -2,6 +2,7 @@
 
 - **Status** — Accepted design
 - **Source decisions** — [ADR-043](https://github.com/aivibeflow/VeriLang/blob/85daf7e5593ea150ee325d316bb4e45e8cd370a1/draft/adr/043-versioned-binary-floating-point-formats.md) · [ADR-047](https://github.com/aivibeflow/VeriLang/blob/85daf7e5593ea150ee325d316bb4e45e8cd370a1/draft/adr/047-x87-extended-floating-point.md)
+- **Scope** — Scalar binary floating-point formats, including x87 extended precision, and their arithmetic.
 
 ## Decision
 

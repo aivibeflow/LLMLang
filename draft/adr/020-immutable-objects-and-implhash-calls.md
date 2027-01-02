@@ -2,6 +2,7 @@
 
 - **Status** — Accepted design
 - **Source decisions** — [ADR-020](https://github.com/aivibeflow/VeriLang/blob/85daf7e5593ea150ee325d316bb4e45e8cd370a1/draft/adr/020-immutable-objects-and-implhash-calls.md) · [ADR-074](https://github.com/aivibeflow/VeriLang/blob/85daf7e5593ea150ee325d316bb4e45e8cd370a1/draft/adr/074-bodyhash-and-duplicate-discovery.md)
+- **Scope** — Immutable function implementations, canonical bodies, exact direct calls, and duplicate discovery.
 
 ## Decision
 
@@ -30,7 +31,9 @@ The exact direct call still carries the implementation and required-contract has
 
 Preserve function target scopes and their participation in implementation identity under ADR-035. Introduce BodyHash, calculated from a canonical semantic AST rather than source text, and a secondary index for duplicate discovery. Duplicate bodies are permitted. When an agent proposes a duplicate, the Toolchain must return a non-blocking warning with concrete existing function candidates and a recommendation to reuse an existing function instead of creating another when compatible.
 
-#### Identity and storage
+<a name="identity-and-storage"></a>
+
+#### Function identity
 
 Logical formulas (versioned, domain-separated canonical encoding required):
 
@@ -66,7 +69,7 @@ canonical semantic AST for BodyHash. The text covers local implementations and a
 declarations. The foreign form preserves the exact library policy, symbol and
 calling convention used by the semantic AST. The selected native library
 version, target-derived ABI and artifact address do not enter the declaration.
-The package encoding is specified by [ADR-024](024-package-directory-and-protobuf-dumps.md#unified-storage-format). The logical AST encoding remains the BodyHash
+The logical AST encoding remains the BodyHash
 preimage and is reconstructed from the text on read.
 
 The renderer generates deterministic formatting and preserves variable and
@@ -139,7 +142,7 @@ no reader or migration path for superseded prerelease encodings.
 
 #### Target applicability and verification
 
-Preserve ADR-035 in full with respect to declared function target scopes, binding compatibility, body verification and direct-call restrictions. Validate every reached implementation, including internal/direct calls, against its declared scope, primitive availability, selected layouts, resolved dependencies and applicable proof assumptions. A binding may narrow but cannot widen an implementation's scope or waive these checks; it cannot narrow the declared scope for body verification. Preserve arch/os during migration. Do not infer portability from body equality or automatically widen a scope to deduplicate implementations. Existing restrictions on direct calls remain unchanged. Record the exact target and resolved semantic dependencies in verification evidence; reuse only when assumptions and subject match.
+Preserve the scope fields when regenerating a function. Duplicate discovery can suggest a candidate but cannot change its scope or establish that the candidate applies to a caller. Resolve eligibility through [ADR-035](035-platform-specific-bindings.md#function-implementation-scopes).
 
 #### Duplicate discovery index
 

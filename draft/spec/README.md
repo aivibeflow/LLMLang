@@ -1,14 +1,11 @@
 # Implementation specifications
 
-The [architecture RFC](../RFC.md) brings the accepted decisions together.
-These specifications describe how a toolchain represents, checks and migrates
-packages. The [decision register](../ARCHITECTURE-DECISIONS.md) governs their
-scope. Proposed rules and historical examples have no independent approval.
+These specifications describe how a toolchain represents, checks and migrates packages. The [VeriLang decision register](../adr/README.md) governs adoption of the formats and policies described here.
 
 | Task | Specification | Decision |
 | --- | --- | --- |
-| Compute a function's `BodyHash` | [Canonical semantic AST](canonical-semantic-ast.md), including [loops and indexed access](canonical-semantic-ast.md#sequences-loops-and-indexed-access) | [ADR-074](../adr/074-bodyhash-and-duplicate-discovery.md) |
-| Publish a package or check it on import | [Unified SPG profile](unified-spg-profile.md), including the [identity chain](unified-spg-profile.md#3-identity-chain) and [wire format](unified-spg-profile.md#5-codec) | [ADR-073](../adr/073-unified-imports-and-foreign-calling-conventions.md) and [ADR-075](../adr/075-content-addressed-binding-versions.md) |
+| Compute a function's `BodyHash` | [Canonical semantic AST](canonical-semantic-ast.md), including [loops and indexed access](canonical-semantic-ast.md#sequences-loops-and-indexed-access) | [ADR-020](../adr/020-immutable-objects-and-implhash-calls.md#canonical-bodies-and-duplicate-discovery) |
+| Publish a package or check it on import | [Unified SPG profile](unified-spg-profile.md), including the [identity chain](unified-spg-profile.md#3-identity-chain) and [wire format](unified-spg-profile.md#5-codec) | [Storage format](../adr/024-package-directory-and-protobuf-dumps.md) and [package publication](../adr/061-exact-package-dependency-versions.md) |
 | Review the historical release migration design | [Package migration](package-migration.md), including [refusals](package-migration.md#6-refusals-and-ambiguity) and [recovery](package-migration.md#8-atomicity-interruption-and-recovery) | [ADR-079](../adr/079-release-only-package-migration.md) |
 
 ## Reading a named function

@@ -2,9 +2,8 @@
 
 - **Status** — Proposed
 - **Date** — 2026-12-25
-- **Scope** — Function contract identity, package storage and verification
 - **Tracking** — [#290](https://github.com/aivibeflow/LLMLang/issues/290)
-- **Related** — [ADR-018](018-formal-verification-backends.md#native-verification-ir-and-condition-generation)
+- **Scope** — Proposed composition of immutable function contracts and caller guarantees.
 
 ## Context
 
@@ -32,7 +31,7 @@ dispatch. This proposal leaves current package profiles unchanged.
 
 Extend the existing contracts table in a future profile. Keep its dump,
 index and separate contract rules table.
-The proposed record and nested types are specified by [ADR-024](024-package-directory-and-protobuf-dumps.md#proposed-contract-composition-records).
+The proposed record and nested types are specified by [the package codec](../spec/unified-spg-profile.md#proposed-contract-composition-records).
 
 - Require contract_hash as the primary key and contract_kind as the kind
   discriminator. Composition is optional and allowed only for kind

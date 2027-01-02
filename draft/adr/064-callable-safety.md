@@ -4,9 +4,8 @@
 - **Accepted** — 2026-12-08
 - **Date** — 2026-12-02
 - **Revised** — 2026-12-08
-- **Scope** — Call-site safety, lexical unsafe blocks, callable contracts, and edition compatibility
-- **Related decisions** — [Exact implementation calls](020-immutable-objects-and-implhash-calls.md) · [Caller-scoped obligations](029-caller-scoped-verification-obligations.md) · [Native library ABI](019-bidirectional-native-library-abi.md) · [Native primitive contracts](040-native-primitive-contracts.md) · [Ownership and memory](052-ownership-and-memory-model.md) · [Structure cleanup](054-structure-operations-and-object-behavior.md#automatic-cleanup)
 - **Design sources** — [Public interfaces and contract refinement](../../research/semantic-representation/RT-05/PUBLIC-INTERFACES-AND-CONTRACT-REFINEMENT.md) · [Scoped assumptions and trust boundaries](../../research/formal-verification/RT-36/RT-36-FORMAL-VERIFICATION-ASSUMPTIONS-AND-TRUST.md)
+- **Scope** — Contract-based safety obligations and the rules governing local unsafe operations.
 
 ## Context
 
@@ -31,8 +30,6 @@ An unsupported or undischarged required obligation blocks publication. If an app
 | Callable value | Preserve the exact contract in the checked callable interface through binding, capture, storage, and passage as an argument or result. Calls use that interface, not the erased implementation's body. A conversion to a different callable interface must prove compatible safety requirements and the ordinary guarantees. Reject a conversion, callback registration, or indirect call that cannot preserve those obligations. |
 
 A wrapper may discharge a callee's requirements itself and publish a weaker requirement, including none. An entry point or automatic cleanup routine must be callable from its actual runtime or cleanup context; that context must establish any required conditions. A native boundary without machine-checkable provider evidence retains its explicit, policy-scoped trust boundary.
-
-The synchronous automatic cleanup profile has a narrower binding rule: its implicit caller supplies only the exclusive borrow of a fully initialized owner, and the cleanup provider's public and provided contracts cannot require additional caller premises. This is a restriction on eligible cleanup bindings, not a change to the general callable model. [Automatic cleanup](054-structure-operations-and-object-behavior.md#automatic-cleanup)
 
 The exact contract remains part of existing call and implementation identity relationships. A change to a premise, applicable provider, or verifier context invalidates evidence that depended on it. Do not copy safety conditions into the signature as a second authority.
 
@@ -92,15 +89,9 @@ Author through `put_contract.rules` using the JSON object above, with no row key
 
 Compute `rule_hash` as lowercase hexadecimal SHA-256 over `llmlang-spg-content/v1` followed by one zero byte and compact sorted-key UTF-8 JSON of `{"key":"llmlang-server-rule-v1","content":{"kind":"safety_requires","predicate":<canonical predicate>}}`. Exclude row keys and review metadata. The rule in the buffer example has `rule_hash = 4f15a64813d82992e29e732326d369bb983ad9660ba54f36670401e50f69ef98`. The containing function contract retains its normal `llmlang-server-contract-v3` input: `kind: "function"`, `state_signature: null`, the owning `language_version`, the registry digest under `language_component_registry_digest` with its existing `sha256:` prefix, and the lexicographically sorted distinct `rules` array including the safety rule hashes. Import verifies the canonical payload and both levels of identity. An adopting edition must register the rule kind and select its repository profile; old editions reject the new kind rather than dropping it.
 
-#### Canonical checked callable type and evidence
+#### Safety evidence for invocation
 
-A checked LLMLang callable used as a parameter, result, or stored value uses the canonical type operand `{"callable":{"required_contract_hash":"<Hash>","signature_hash":"<Hash>"}}`, rendered as compact sorted-key JSON at a type position in canonical text. Both fields are required; the enclosing object has only the `callable` field. A Hash here is exactly 64 lowercase hexadecimal digits without a prefix. Resolve `signature_hash` to an exact `FUNCTION_SIGNATURES` row and `required_contract_hash` to an exact function `CONTRACTS` row through the pinned package closure. Type-check that contract against the resolved shape. Both are semantic references and participate in reachability and the identity of the enclosing declaration. Reject missing pins, incompatible contract shapes, and cyclic identity dependencies; this profile introduces no recursive identity format.
-
-Binding a concrete function or captured receiver to this type requires compatibility of the resulting callable shape and refinement of the pinned contract. Copying, moving, or forwarding the value preserves the pins and the existing capture permissions. An indirect call obtains its required contract from this checked type. An ordinary function's own caller obligations remain on its separate contract reference, not in its outer signature; only a nested callable's declared type carries the nested interface pins. No change to a C function pointer representation or to the C ABI is implied.
-
-Derive individual caller proofs from the canonical body and call context, including the exact caller, callable signature and required contract, applicable rule, actual call site and operands, language semantics, and premises used. A result for one call site is not evidence for a different use of the same contract. For a call through an interface, use the public contract and check the selected provider separately. Include a target or provider in caller evidence only when the caller proof itself consumes a premise tied to it. Exact direct calls retain their implementation pins. Reuse caller-body and call-compatibility evidence without duplicating declarations per call. This does not change the verification-run wire format.
-
-In an adopting edition, the source form `Callable<Signature, "required_contract_hash">` puts an explicit arrow signature and a quoted exact function contract digest at the type position. It elaborates to the unchanged operand above. At an indirect call `cb(args...)`, use the type's required contract without a separate digest operand. See [the checked callback source syntax](077-checked-callback-contract-syntax.md).
+Use the required contract from the [checked callable type](077-checked-callback-contract-syntax.md#source-elaboration-and-identity). Prove safety against the actual arguments and caller state at each invocation. Bind evidence to the exact safety rule, occurrence and consumed premises.
 
 ### Example
 

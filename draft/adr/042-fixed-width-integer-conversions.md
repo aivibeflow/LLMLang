@@ -3,16 +3,15 @@
 - **Status** — Accepted
 - **Accepted** — 2026-11-29
 - **Date** — 2026-11-29
-- **Scope** — Scalar integer types, binding initializers, proof and explicit conversion policies
-- **Related decisions** — [Scalar contracts](037-scalar-contract-language.md) · [Unified compilation and verification](037-scalar-contract-language.md#unified-compilation-and-verification)
 - **Design source** — [Numeric literal typing and conversions](../../research/language-design/RT-03/RESEARCH-SCENARIO-73-NUMERIC-LITERAL-TYPING-AND-CONVERSIONS.md)
+- **Scope** — Implicit fixed-width integer narrowing and the proofs required at conversion sites.
 
 ## Decision
 
 The fixed-width scalar integers are `I8`, `I16`, `I32`, `I64`,
 `U8`, `U16`, `U32`, and `U64`. A signed width W has range
 −2^(W−1) through 2^(W−1)−1. An unsigned width W has range 0 through
-2^W−1. Unsigned types use the `U` prefix and lowercase literal and interface suffixes. Predicate
+2^W−1. Predicate
 arithmetic uses mathematical integers. Execution checks arithmetic at
 the operand's type. Signed division truncates toward zero.
 

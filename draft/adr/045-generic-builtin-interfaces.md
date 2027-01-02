@@ -3,9 +3,8 @@
 - **Status** — Accepted
 - **Accepted** — 2026-11-29
 - **Date** — 2026-11-29
-- **Scope** — Generic builtin signatures, call resolution, specialization, and proof evidence in the native MVP
-- **Related decisions** — [Canonical signatures](027-scalar-spg-relational-projection.md#function-signature-records) · [Builtin visibility](034-built-in-function-prefix.md) · [Binding targets](035-platform-specific-bindings.md#binding-selection) · [Primitive contracts](040-native-primitive-contracts.md)
 - **Design sources** — [RT-04 generics and dispatch](../../research/language-design/RT-04/RESEARCH-SCENARIO-42-GENERICS-CONSTRAINTS-AND-DISPATCH.md) · [RT-05 generic provider binding](../../research/semantic-representation/RT-05/RT-05-GENERIC-PROVIDER-BINDING-2026-11-25.md)
+- **Scope** — Generic builtin interfaces and their specialization and binding rules.
 
 ## Context
 
@@ -42,7 +41,7 @@ in the canonical form.
 
 | Existing record field | Logical type and constraint |
 | --- | --- |
-| `FUNCTION_SIGNATURES.function_signature_hash` | Required digest and primary key. SHA-256 of `llmlang-function-signature/v2`, a zero byte, the owning language version, a zero byte, the owning component registry digest, a zero byte, and the full canonical signature text. Strings use UTF-8. For these hash input bytes only, encode the registry digest as the ASCII literal `sha256:` followed by its 64 lowercase hexadecimal digits to preserve the v2 calculation. Store the resulting signature digest as 64 lowercase hexadecimal digits without a prefix. |
+| `FUNCTION_SIGNATURES.function_signature_hash` | Canonical signature identity under [ADR-027](027-scalar-spg-relational-projection.md#function-signature-records). |
 | `FUNCTION_SIGNATURES.function_signature_content` | Required UTF-8 string, including any generic prefix. |
 | `FUNCTIONS.function_signature_hash` | Required foreign key to the signature row. Resolve it under the implementation's owning package manifest. |
 
@@ -110,16 +109,7 @@ artifact contains an inline operation.
 
 ### Trust and limits
 
-An applicable registry entry identifies the raw `builtin__*` name,
-provided contract, preconditions, outcomes and effects. A source
-operation uses a single `source_operation` outcome with a string
-`operation` matching the primitive name after `builtin__`. The
-registered implementation and contract are checked for the requested
-target. The compiler rejects a call to an unregistered source
-operation. Conformance to the native primitive contract is reported
-as `ASSUMED`. A proof may consume the supported floating-point
-models and must record their contract digests. A required proof
-outside the available model blocks publication.
+Admit primitive providers under [ADR-040](040-native-primitive-contracts.md). Bind the admitted provider and its exact contract to the specialization's evidence. Reject a specialization when a required proof has no applicable provider model.
 
 For a generic shared sequence call, infer type arguments from the
 typed operands and retain their order in the verification context

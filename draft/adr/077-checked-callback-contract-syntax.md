@@ -2,8 +2,7 @@
 
 - **Status** — Accepted on 2026-12-10
 - **Date** — 2026-12-10
-- **Scope** — Source spelling and elaboration of checked LLMLang callable types
-- **Related** — [Exact direct calls](020-immutable-objects-and-implhash-calls.md), [caller evidence](029-caller-scoped-verification-obligations.md), [builtin callable families](045-generic-builtin-interfaces.md), [checked callables](064-callable-safety.md), [foreign calling conventions](061-exact-package-dependency-versions.md#unified-imports-and-foreign-declarations), [target features](076-target-profile-capability-bitset.md)
+- **Scope** — Typed callbacks that carry an exact required contract and their invocation rules.
 
 ## Context
 
@@ -65,6 +64,8 @@ declaration's identity and closure; whitespace in the alternate spelling
 does not enter the hash independently. The spelling adds no table, column,
 wire field, hash domain, or ABI representation. The enclosing function's
 own contract remains separately attached.
+
+In canonical text, render the operand as compact JSON with sorted keys. Its outer object contains only `callable`; its inner object contains exactly `required_contract_hash` and `signature_hash`. Both values are 64 lowercase hexadecimal digits without a prefix.
 
 ### Binding and calling
 

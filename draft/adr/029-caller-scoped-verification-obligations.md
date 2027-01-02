@@ -2,12 +2,11 @@
 
 - **Status** — Accepted design
 - **Source decisions** — [ADR-029](https://github.com/aivibeflow/VeriLang/blob/85daf7e5593ea150ee325d316bb4e45e8cd370a1/draft/adr/029-caller-scoped-verification-obligations.md) · [ADR-069](https://github.com/aivibeflow/VeriLang/blob/85daf7e5593ea150ee325d316bb4e45e8cd370a1/draft/adr/069-package-verification-run-history.md)
+- **Scope** — Verification obligation identity, attempt history, and reuse of applicable evidence.
 
 ## Decision
 
-Remove the `CALL_SITES` projection. Resolve forward dependencies, version reachability, and reverse dependency queries from canonical signatures and bodies. Any reverse index can be rebuilt from those inputs. Verification coverage may be incomplete while the dependency graph is already complete.
-
-Store verification obligations in `VERIFICATION_OBLIGATIONS` and retain attempt history in `VERIFICATION_RUNS`. This changes the call projection and obligation shape from ADR-027 and uses the structure storage defined in ADR-021.
+Store verification obligations in `VERIFICATION_OBLIGATIONS` and retain attempt history in `VERIFICATION_RUNS`. Read the exact graph references from [ADR-027](027-scalar-spg-relational-projection.md#derived-call-dependencies).
 
 | Field | Meaning |
 |---|---|
@@ -36,8 +35,6 @@ caller implementation's declared scope guarantees it on every permitted
 target. Use concrete target facts in binding compatibility and provider
 checks when applicable. Those facts do not become caller assumptions
 through the binding. Read attempt outcomes by obligation hash. An obligation with no applicable result is unchecked for admission. A change to a consumed premise requires evidence applicable to the new obligation.
-
-[ADR-076](076-target-profile-capability-bitset.md) adds contextual compile-time feature admission for every applicable `only_features` rule. Bind this check to the exact governing contract/rule, executable subject, dependency/initialization/cleanup closure, target profile, Toolchain and feature registry. The check is separate from behavioral conformance and cannot be discharged by a solver outcome from another context or a trust-only summary. A strict build or publication must reject incomplete or incompatible feature evidence. The logical `FUNCTION_FEATURES` projection is derived metadata, not a new verification outcome or a change to the historical obligation rows below; physical storage and receipt registration remain implementation work.
 
 A checked callable supplies its required contract from the value type at each indirect call. Check provider refinement at binding and derive separate evidence for the actual invocation; sharing a type does not make different call sites interchangeable. See [the checked callback source syntax](077-checked-callback-contract-syntax.md).
 
@@ -81,33 +78,9 @@ Preserve original evidence and its input identities. Recompute caller-scoped obl
 
 Physical SQL and implementation validation are pending.
 
-## Static initialization under ADR-062
-
-Use the exact initializer ImplHash as caller of its structure construction checks. No static subject or surrogate caller is admitted.
-
 ## Run history and reuse
 
 ### Decision
-
-Express caller requirements in contracts. For example, an interface that
-accepts a foreign callback must require that the callback is valid for
-the declared signature and calling convention. Check portable bodies
-against LLMLang semantics. Correct compilation under the declared
-semantics and ABI belongs to the toolchain trust boundary. For a
-platform-specific implementation, use the architecture and, where
-applicable, OS and ABI of the selected binding in the verification
-context. A check of provider conformance applies to that exact provider
-and context. For a bound interface call, the caller-body obligation uses
-the public contract; the provider's conformance and refinement are separate
-obligations. Do not infer platform dependence from `arch` or `os` alone:
-include platform facts in proof identity when the particular obligation
-uses them. A function-body obligation can use a platform fact only when
-the function's declared scope guarantees it on every permitted target.
-A historical target, binding version, build target, or binding selection
-cannot supply a missing scope guarantee. Binding compatibility and
-provider checks can still use the actual target of the binding.
-A run recorded for an exact target is not, by itself, evidence
-of a portable proof.
 
 Store run history as an ordinary package table. All fields are required
 unless marked optional.
@@ -161,7 +134,7 @@ The object contains exactly two required fields:
 | `format` | ASCII string | Nonempty, versioned proof-format identifier defined by the verifier route. |
 | `payload` | Bytes | Complete format-specific certificate for this run's obligation. |
 
-Use [ADR-024](024-package-directory-and-protobuf-dumps.md#verification-run-records) for the wire tags. Field presence distinguishes absent measurements from recorded zero. Existing runs
+Use [the package codec](../spec/unified-spg-profile.md#verification-run-records) for the wire tags. Field presence distinguishes absent measurements from recorded zero. Existing runs
 need no backfill. Import checks the field's shape without requiring a
 proof checker for that format. Apply the size and CPU test only to new
 runs. Preserve well-formed certificates on import and re-export regardless

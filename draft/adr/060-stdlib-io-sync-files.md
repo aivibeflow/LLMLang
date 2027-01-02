@@ -3,8 +3,7 @@
 - **Status** — Accepted
 - **Accepted** — 2026-12-01
 - **Date** — 2026-12-01
-- **Scope** — First public interface for synchronous regular-file I/O
-- **Related decisions** — [Native library interoperability](019-bidirectional-native-library-abi.md) · [Ownership and memory model proposal](052-ownership-and-memory-model.md) · [Linux syscall result domains](059-linux-syscall-result-domains.md)
+- **Scope** — The synchronous file API and the contracts of its file-handle operations.
 
 ## Context
 

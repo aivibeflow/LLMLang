@@ -2,6 +2,7 @@
 
 - **Status** — Accepted design
 - **Source decisions** — [ADR-015](https://github.com/aivibeflow/VeriLang/blob/85daf7e5593ea150ee325d316bb4e45e8cd370a1/draft/adr/015-toolchain-server-semantic-api.md) · [ADR-031](https://github.com/aivibeflow/VeriLang/blob/85daf7e5593ea150ee325d316bb4e45e8cd370a1/draft/adr/031-llmlang-server-mcp-package-authoring.md)
+- **Scope** — Toolchain service boundaries, workspace mutations, and the package-authoring API.
 
 ## Decision
 
@@ -11,21 +12,16 @@
 4. **Use explicit Workspace and Change Set handles.** A Workspace is an isolated working view rooted at an immutable base snapshot. A Change Set groups proposed operations and evidence. Neither may mutate an accepted snapshot in place.
 5. **Publish immutable snapshots.** Acceptance creates a new immutable semantic snapshot only after required validation, verification, and policy checks. Semantic acceptance is distinct from filesystem export, Git commit, and push.
 6. **Use optimistic concurrency by default.** Mutations compare expected object/workspace hashes. Stale writes and conflicting changes fail explicitly; last-writer-wins is prohibited for semantic entities.
-7. **Keep Git-visible repository inputs sufficient for reconstruction.** In line with ADR-014, local SPG databases, workflow stores, indexes, and caches are derived/reconstructible. No external database becomes the sole authoritative source of accepted program meaning.
-8. **Separate logical storage responsibilities.** Immutable semantic objects, mutable workspace/change records, evidence/audit records, indexes, and disposable caches have distinct contracts even if they initially share one physical database.
-9. **Start as a modular monolith.** Do not introduce a distributed server or remote shared database until measured requirements justify the operational complexity.
-10. **Synchronize deterministically.** Import constructs a candidate graph and validates it before publication. Export serializes an exact snapshot canonically, detects external edits, and publishes a consistent file generation. Neither direction silently overwrites concurrent changes.
-11. **Enforce authority outside the model.** Authentication, per-operation authorization, review policy, acceptance, commit, and publication are enforced by the Toolchain and policy layer, not by model-generated claims.
+7. **Separate logical storage responsibilities.** Immutable semantic objects, mutable workspace/change records, evidence/audit records, indexes, and disposable caches have distinct contracts even if they initially share one physical database.
+8. **Start as a modular monolith.** Do not introduce a distributed server or remote shared database until measured requirements justify the operational complexity.
+9. **Synchronize deterministically.** Import constructs a candidate graph and validates it before publication. Export serializes an exact snapshot canonically, detects external edits, and publishes a consistent file generation. Neither direction silently overwrites concurrent changes.
+10. **Enforce authority outside the model.** Authentication, per-operation authorization, review policy, acceptance, commit, and publication are enforced by the Toolchain and policy layer, not by model-generated claims.
 
 ## Workspace and package authoring
 
 ### Decision
 
-`llmlang-server` shall expose a transport-neutral Toolchain API for package authoring and an MCP adapter for that API. The first profile shall support scalar `Bool` and `I64`, typed functions, local bindings, branching, checked arithmetic, explicit error outcomes, and acyclic direct calls. It shall support packages that export callable interfaces and executable packages that select an entry point supported by the target profile. A package can contain private implementations referenced by exact call pins.
-
-A **workspace** is an isolated working state based on an empty package or an existing publication. Its revision changes when a mutation succeeds. A **Change Set** groups typed semantic edits applied to one workspace revision. A package has a name. A **binding version** names a published selection of interfaces, implementations, and entry points within that package. Each function binding selects an exact provider by implementation hash. Binding version and language version are independent. The manifest holds the exact `language_version`. In the label-based MVP its `dependencies` object maps each package name to one exact published binding version string. The unified import profile uses the exact provider `VersionHash` in `IMPORTS.version`.
-
-An `llmlang-server` instance has at most one active version and one current unified publication per exact package name across all clients, workspaces and targets. Resolve each required name against that state and reject a missing or mismatched version. The legacy profile preserves its own addressing for inspection and supported replay. Keep superseded unified inputs outside the live catalog. Neither history nor a workspace candidate provides another active provider. To replay a historical build, restore its exact inputs under the same rule.
+An authoring workspace starts from an empty package or an existing publication. Each successful mutation advances the workspace revision. A Change Set applies typed edits to exactly one expected revision as a unit.
 
 #### MCP interface
 
@@ -85,11 +81,11 @@ Advertise both modes and the separate discovery operation before use.
 
 Mutations shall require the expected workspace revision and, for edits to existing objects or selections, the expected Content Hash or current binding identity. Additions shall have an explicit absence precondition where they occupy a unique key. A batch may refer to new objects through identifiers scoped to that request. The server shall resolve these references and compute canonical identities before validating the candidate. Every application attempt shall check types, references, call pins, dependencies, exports, and entry points for the complete candidate before advancing the revision. It shall reject unresolved or cyclic identity dependencies, stale preconditions, and invalid candidate references without advancing the workspace revision.
 
-The server shall record the principal and operation provenance. The same idempotency key and request in the same workspace shall return the stored result on retry. Reusing the key with a different request shall return a conflict. An accepted package name and binding version pair identifies an immutable selection. A different selection requires a different binding version within the package. In a content-addressed profile the Toolchain computes the binding version. A change to an excluded field such as the version of an imported dependency requires atomic replacement while preserving the binding version.
+The server shall record the principal and operation provenance. The same idempotency key and request in the same workspace shall return the stored result on retry. Reusing the key with a different request shall return a conflict. Publication and replacement follow [ADR-061](061-exact-package-dependency-versions.md#publication-storage-and-selection).
 
 #### Verification, persistence, and export
 
-The verifier shall check the body against its provided contract, the provided contract against the public contract at each selected export, and the exact callee's provided contract against the contract required at each call. Evidence applies to its exact obligations, assumptions, profile, and object identities. A standalone `verify_workspace` call provides an early report. `commit_workspace` shall invoke verification as part of the commit even if the caller already requested a report. Before publishing a replacement, it shall check that the workspace is still at the verified revision and that the previous active state and resolved inputs still match the validated baseline. The candidate replaces the prior state atomically. A stale revision, insufficient evidence, a required obligation that is unchecked, failed, or unsupported, or a policy denial leaves the accepted catalog unchanged. The workspace commit is a semantic operation. Git commit and push are outside the MVP authoring tools.
+Run the checks required by [ADR-037](037-scalar-contract-language.md#body-conformance) for the exact workspace revision. A standalone `verify_workspace` call provides an early report. `commit_workspace` shall invoke verification as part of the commit even if the caller already requested a report. Before publishing a replacement, it shall check that the workspace is still at the verified revision and that the previous active state and resolved inputs still match the validated baseline. The candidate replaces the prior state atomically. A stale revision, insufficient evidence, a required obligation that is unchecked, failed, or unsupported, or a policy denial leaves the accepted catalog unchanged. The workspace commit is a semantic operation. Git commit and push are outside the MVP authoring tools.
 
 A successful commit requires verification for the workspace profile. Durable workspace revisions, accepted publications, and their idempotency results persist across restart. Every successful `commit_workspace` shall write the exact verified selection to the configured package directory using the persistence library. The package directory follows [ADR-024](024-package-directory-and-protobuf-dumps.md). The inspector provides readable views. Import shall reproduce exact pins and semantic identities.
 
@@ -116,8 +112,6 @@ sequenceDiagram
     S-->>A: validated package scope and selected version
     A->>S: open_workspace
 ```
-
-In an adopting profile, [function descriptions and caller derivations](078-function-descriptions-and-caller-derivations.md) are publication-scoped authoring metadata subject to Change Set validation and visibility checks. Agents use advertised operations only; legacy MCP requests do not accept the added fields.
 
 ## Validation
 

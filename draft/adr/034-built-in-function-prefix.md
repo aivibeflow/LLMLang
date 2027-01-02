@@ -3,7 +3,7 @@
 - **Status** — Accepted
 - **Accepted** — 2026-11-27
 - **Date** — 2026-11-27
-- **Scope** — Admission, naming, and package visibility of LLMLang built-in functions
+- **Scope** — The namespace reserved for builtin declarations and callable builtin interfaces.
 
 ## Context
 

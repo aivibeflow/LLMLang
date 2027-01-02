@@ -3,9 +3,8 @@
 - **Status** — Accepted
 - **Accepted** — 2026-11-28
 - **Date** — 2026-11-28
-- **Scope** — Language version representation, component registry, package interpretation, and version provenance
 - **Design sources** — [RT-18 language versioning](../../research/packages-and-ecosystem/RT-18/LANGUAGE-VERSIONING.md) · [Package Identity prototype](../../research/packages-and-ecosystem/PROTOTYPES/PACKAGE-IDENTITY-01/README.md)
-- **Related decisions** — [Source dialects](022-syntax-dialects-and-shared-semantics.md) · [Toolchain compatibility](023-immutable-components-and-toolchain-compatibility.md) · [Package manifests](024-package-directory-and-protobuf-dumps.md#unified-storage-format)
+- **Scope** — Language edition coordinates and the ordered language-component registry.
 
 ## Context
 
@@ -116,11 +115,6 @@ release, and repository encoding. A toolchain upgrade leaves the language
 definition selected by the package manifest intact. A target profile
 supplies architecture, ABI, runtime, and platform inputs when they affect
 the action. A package or standard-library version identifies a selection.
-Only explicit release designation establishes a release. Under [ADR-079](079-release-only-package-migration.md),
-package migration is supported only between releases. The current
-development format is built and tested without maintaining builds or
-migrations for earlier unreleased revisions. Agents update active packages
-directly for minor, semantics-preserving format changes.
 
 Every cached action result records the language version, registry digest,
 and toolchain identity, as well as target, configuration, and tool component

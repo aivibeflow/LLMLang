@@ -2,6 +2,7 @@
 
 - **Status** — Accepted design
 - **Source decisions** — [ADR-032](https://github.com/aivibeflow/VeriLang/blob/85daf7e5593ea150ee325d316bb4e45e8cd370a1/draft/adr/032-program-package-main.md) · [ADR-041](https://github.com/aivibeflow/VeriLang/blob/85daf7e5593ea150ee325d316bb4e45e8cd370a1/draft/adr/041-entry-point-process-cases.md)
+- **Scope** — Program startup modes and externally observed process cases.
 
 ## Decision
 
@@ -33,6 +34,8 @@ flowchart LR
 ```
 
 The diagram shows how the startup mode selects a public interface for signature validation and how the same binding rules resolve either interface to its implementation.
+
+A process entry using ordinary `main` must be synchronous. Reject an `async` or `effects(suspends)` selected implementation. Startup performs no implicit executor creation or callable adaptation. The runtime reserves no process exit code for task cancellation.
 
 ## Executable process cases
 
@@ -69,7 +72,7 @@ environment and time and output limits. Execution uses the server user's
 permissions. The report identifies the exact implementation, contract,
 rule, target and observations. A mismatch or timeout prevents publication.
 
-Keep `formal_status` and `process_status` separately in the report. Passing
+A harness timeout is a process-case failure. It establishes neither task cancellation nor cleanup. Keep `formal_status` and `process_status` separately in the report. Passing
 cases supply finite evidence. The aggregate distinguishes process-only
 results, passing independent formal proofs, and unresolved native
 assumptions. Checked executions establish the recorded observations for

@@ -2,8 +2,7 @@
 
 - **Status** — Accepted on 2026-12-08. The general checker is open.
 - **Date** — 2026-12-02
-- **Scope** — Ownership capabilities, operation outcomes, and verification of resource cleanup
-- **Related decisions** — [Structure contracts](026-structure-contracts-and-invariant-verification.md) · [Ownership and memory](052-ownership-and-memory-model.md) · [Structure cleanup](054-structure-operations-and-object-behavior.md#automatic-cleanup) · [Synchronous file I/O](060-stdlib-io-sync-files.md)
+- **Scope** — Affine resource authority, transfer, and settlement of protected acquisitions.
 
 ## Context
 

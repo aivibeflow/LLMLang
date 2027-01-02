@@ -3,8 +3,7 @@
 - **Status** — Accepted
 - **Accepted** — 2026-12-02
 - **Date** — 2026-12-02
-- **Scope** — Declaration, name resolution, initialization, and semantic identity of package-wide variables
-- **Related decisions** — [Exact implementations](020-immutable-objects-and-implhash-calls.md) · [Structure layout](021-structures-and-data-layout.md) · [Structure contracts](026-structure-contracts-and-invariant-verification.md) · [Structure projection](021-structures-and-data-layout.md#logical-structure-and-abi-boundary) · [Verification obligations](029-caller-scoped-verification-obligations.md) · [Per-table dumps](024-package-directory-and-protobuf-dumps.md#unified-storage-format) · [Program entry](032-program-package-main.md) · [Language versions](038-composite-language-version.md) · [Unified compilation and verification](037-scalar-contract-language.md#unified-compilation-and-verification) · [Ownership and memory model](052-ownership-and-memory-model.md)
+- **Scope** — Package-private static declarations, initialization, and lifetime.
 
 ## Context
 
@@ -78,7 +77,7 @@ In direct-entry mode the target image supplies the checked values before the hos
 | `struct_impl_hash` | SHA-256 digest | Foreign key to an exact `STRUCTURES.struct_impl_hash` in the selected, validated package and dependency closure. Apply ordinary type visibility rules. |
 | `canonical_initializer` | ASCII string | One canonical exact nullary function call in the selected initializer grammar. Reject non-ASCII input. The owning language definition fixes parsing and canonical spelling. The resolved type must equal `struct_impl_hash`, and the admission rules above apply to every occurrence. |
 
-The owner approved this rule on 2026-12-25 at 22:58 MSK. Logical identity is the owning package and local name. Encode the T-5 key as the UTF-8 string of CanonicalJSON([package,name]). Its immutable revision is the generic record ContentHash, SHA-256 of ASCII `llmlang-spg-content/v1`, a zero byte and CanonicalJSON({"key":key,"content":row}). The key in that object is a string. Use [ADR-024](024-package-directory-and-protobuf-dumps.md#static-variable-records) for the physical record key. Compare canonical content on reuse. Neither the physical suffix nor any hash of this row enters its own preimage.
+The owner approved this rule on 2026-12-25 at 22:58 MSK. Logical identity is the owning package and local name. Encode the T-5 key as the UTF-8 string of CanonicalJSON([package,name]). Its immutable revision is the generic record ContentHash, SHA-256 of ASCII `llmlang-spg-content/v1`, a zero byte and CanonicalJSON({"key":key,"content":row}). The key in that object is a string. Use [the package codec](../spec/unified-spg-profile.md#static-variable-records) for the physical record key. Compare canonical content on reuse. Neither the physical suffix nor any hash of this row enters its own preimage.
 
 Each selected package version chooses one revision per declared local name. SelectedManifest commits to objects with `name` and `content_hash` sorted by name. Reject duplicate names, foreign owners, missing revisions and mismatches. Language version and registry context remain separate manifest and action or proof inputs. Neither they nor VersionHash nor runtime values enter declaration identity. Preserve historical codecs and archives without restamping. Reject obsolete experimental encodings on unified admission.
 
@@ -102,7 +101,6 @@ The compiler finds `mylocal` in the package table and checks the argument agains
 
 | Existing decision or evidence | Implication |
 | --- | --- |
-| ADR-024, ADR-027, ADR-021 and ADR-038 | The adopting unified profile carries the static table and its selected initializer calls. Keep old-profile imports valid and keep the table out of their physical layout. |
 | ADR-032 and ADR-019 | `_entry` runs without an additional LLMLang runtime initialization step. Ordinary startup installs the checked value once per distinct slot in each loaded package instance, including a dependency diamond, before runtime hooks or `main`. For direct entry, reject a target image that cannot supply every checked value before transfer to `_entry`. Native exports can call public functions under their contracts while static storage retains internal linkage. |
 | ADR-026, ADR-029 and ADR-037 | Invariant and effect checks must follow the actual storage accessed. The actual initializer function owns the construction proof under the exact consumed premises. Each static declaration selects a verified call. Track its declaration revision and installation separately, even when several slots share a constructor. A slot is never a separate proof subject. A stateful function requires state-aware verification even if every mutation occurs inside the package. |
 | Proposed ADR-052, ADR-053 and ADR-054 | The ownership and memory model governs access to the stored structure. Package storage has a separate lifetime and identity from TLS and fiber-local storage. Construction establishes validity before observation. |

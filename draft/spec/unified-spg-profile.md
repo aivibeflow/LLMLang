@@ -85,16 +85,14 @@ section 2.1. Recognition of an edition does not enable execution (AG-3).
 The prior development encoding repeated the edition in field 1 of
 `UnifiedPackageManifest`. Reject it as unsupported even when the two
 values agreed. Historical V15–V17 packages retain their original codecs.
-The selected manifest in `VERSIONS` still includes the edition at field 1,
-so removing the duplicate from `manifest.pb` preserves `VersionHash` for
-the same selection.
+The stored selected manifest reserves field 1. Reconstruct the edition input for the canonical selection from `manifest.pb`.
 
 | Rule | Statement | Basis |
 |---|---|---|
 | I-1 | The profile is identified by the manifest's `language_version`. Each supported language version corresponds to one unified profile instance. The historical profiles keep their registered names tied to their historical editions. | Owner decision, 2026-12-12 |
 | I-2 | `UnifiedPackageManifest` has exactly the two fields of section 5.2. Field number 1 and the name `profile` are reserved. | ADR-030 |
 | I-3 | Dispatch on the manifest filename. Validate its registered encoding before reading tables. Never infer the codec from the edition alone, table presence or record shape. | ADR-030, plan item 024 |
-| I-4 | `SelectedManifest.profile`, which is required to be nonempty, equals the manifest's `language_version` value, not a newly invented string. The edition enters `VersionHash` through `profile`. The registry digest has no separate field in the selection. It contributes through selected identities (section 3) and is checked at admission (I-5, A-2). | Owner decision, 2026-12-12, P020 |
+| I-4 | Derive the canonical version projection's `profile` member from `manifest.pb.language_version`. The Protobuf selected manifest does not store that member. Validate the registry at admission under I-5. | ADR-061 |
 | I-5 | A manifest is admissible only when its `language_version` is in `SUPPORTED_LANGUAGE_VERSIONS` and its registry digest equals the reader's `language_component_registry_digest()`. Any other manifest is rejected before any table is read, so no profile instance exists for an unknown edition or registry. | Owner decision, 2026-12-12, reuses `check_manifest` |
 | I-6 | A non-additive change to a released profile requires a new language-version binding and an owner decision. Keep the earlier release registered for reading. This guarantee excludes superseded development encodings. | Section 5.10, ADR-079 |
 
@@ -133,7 +131,6 @@ It prints `455f7cd2d2d7a113645df451b5b3bed3ddfe1d98099b71eabae516d4060c11e6`, th
 |---|---|---|
 | `manifest.pb`, member `language_version` | The supported edition identifies the unified profile instance. | I-1, I-2 |
 | The in-memory package | An explicit attribute of a unified-profile package, so that save, load and graph construction agree without inference. | Owner decision, 2026-12-12 |
-| `SelectedManifest.profile` | Required to be nonempty; equals the manifest's `language_version` (I-4). Enters the `VersionHash` preimage, which makes the version commit to the edition. | P020, A075, Owner decision, 2026-12-12 |
 | Record frames | Never. A frame is decoded by the schema that the manifest selected. | Owner decision, 2026-12-12 |
 
 ### 2.5 Admissible language-version combinations
@@ -418,7 +415,7 @@ inputs.
 
 ### 4.1 Table set
 
-The profile has a closed set of 17 tables: the 15 tables every profile has today, `imports` and `static_variables`. Each has a `<table>.dump` and a `<table>.index.pb`, even when empty.
+The profile has a closed set of 17 tables: the 15 tables every profile has today, `imports` and `static_variables`. Each has a `<table>.dump` and a `<table>.index.dump`, even when empty.
 
 | Table | Protobuf message | Status | Storage key |
 |---|---|---|---|
@@ -656,7 +653,7 @@ Primary key: `version_hash`.
 | U-VER-1 | The row has exactly the two columns. There is no version label and no `binding_hash`. | A075 |
 | U-VER-2 | `version_hash` equals `SHA-256("llmlang-selected-publication/v1" ‖ 0x00 ‖ CanonicalJSON(validated projection))`. A reader recomputes it. | A075, baseline `SelectedManifest::version_hash` |
 | U-VER-3 | `selected_manifest` contains the structured selection of section 5.6. Rebuild its canonical projection after validation. | A075, P020 |
-| U-VER-4 | The `profile` member of the selected manifest equals the `language_version` member of `manifest.pb`. | P020, Owner decision, 2026-12-12 |
+| U-VER-4 | For the canonical projection only, use the `language_version` from `manifest.pb` as the value of `profile`. The stored selection omits field 1. | P020, Owner decision, 2026-12-12 |
 | U-VER-5 | Stamped-table equality. The `BINDINGS`, `STRUCTURE_BINDINGS` and `EXPORTS` rows that carry this `version_hash`, projected without `version_hash`, equal the corresponding manifest collections. The `IMPORTS` rows, projected without `version`, equal the manifest `imports`. A reader reconstructs the unversioned projection and rejects any mismatch. | A075 |
 | U-VER-6 | Local membership. Every hash and key that the manifest lists resolves to a row of this package under that exact identity. | A075, P019 |
 | U-VER-7 | The request texts of a `contract_requests` record equal the set of `user_request_texts` of the `CONTRACTS` row with that hash. | proposed, A075 |
@@ -918,7 +915,7 @@ The profile reuses the per-table frame format of [spg.rs](../src/library/spg.rs)
 | `<table>.dump` | The 8-byte magic `LLSPG\x0b\r\n`, then one frame per record in storage-key order |
 | Frame header, 40 bytes | `u32` little-endian compressed length, `u32` little-endian raw length, 32-byte storage Content Hash |
 | Frame body | One LZ4 block of the Protobuf record |
-| `<table>.index.pb` | `UnifiedTableIndex` stores repeated `UnifiedIndexEntry` messages in field 1. Each has a 32-byte `content_hash` in field 1 and a `uint64 offset` in field 2. Digests strictly increase. The offset is measured from the start of the dump and must point to the matching frame after the eight-byte magic. An empty table has a zero-byte index. |
+| `<table>.index.dump` | `UnifiedTableIndex` stores repeated `UnifiedIndexEntry` messages in field 1. Each has a 32-byte `content_hash` in field 1 and a `uint64 offset` in field 2. Digests strictly increase. The offset is measured from the start of the dump and must point to the matching frame after the eight-byte magic. An empty table has a zero-byte index. |
 | `<table>.json` | Optional library export of the readable rows in dump order. Unified server publication omit these exports. |
 | `package.pb` | The server descriptor is a `StoredValue` object with the package `name` and its `selection`. Check its entry point against the selected manifest. |
 
@@ -955,7 +952,7 @@ The 1 MiB limit applies to each complete raw Protobuf record before compression.
 | Protobuf package | `spg.proto` and `storage.proto` | `llmlang.spg.storage.v7` | Unchanged; new messages are added to it |
 | Canonical AST encoding | `encoding_version` in the body envelope | `1` | Specified by the AST design |
 | SelectedManifest projection | Domain tag | `/v1` | Plan item 020 |
-| Profile | `manifest.pb` field 2 | The edition string, also carried in `SelectedManifestRecord.profile` (field 1) | I-2, I-4 |
+| Profile | `manifest.pb` field 2 | The edition string, supplied by the owning manifest | I-2, I-4 |
 | Identity framings | Domain tags of section 3 | See section 3 | Existing or proposed |
 
 The identities that the profile defines or adopts hash `domain ‖ 0x00 ‖ preimage` (section 3). An unsupported value of any embedded version rejects the record (T-8).
@@ -1069,7 +1066,8 @@ message SelectedVersionRecord {
 }
 
 message SelectedManifestRecord {
-  optional string profile = 1;
+  reserved 1, 10;
+  reserved "profile";
   repeated string implementations = 2;
   repeated string interfaces = 3;
   repeated SelectedFunctionBinding bindings = 4;
@@ -1078,7 +1076,6 @@ message SelectedManifestRecord {
   repeated SelectedExport exports = 7;
   repeated string constants = 8;
   repeated string structures = 9;
-  reserved 10;
   repeated SelectedStatic static_variables = 13;
   repeated SelectedContractRequest contract_requests = 11;
   repeated SelectedRoot roots = 12;
@@ -1173,14 +1170,9 @@ message StaticVariableRecord {
 
 Order by the physical revision key in section 4.6.
 
-### 5.9 JSON projections
+### 5.9 Inspector projections
 
-The optional debug dump and the inspector use lower camelCase names
-(`implHash`, `canonicalBody`, `bodyHash`, `selectedManifest`). Render the
-canonical body text and the decoded selection for inspection. AST views
-may be derived for diagnostics. The readable `functions.json`
-view is generated from the validated records. No reader relies on the
-debug view to load a package or compute an identity.
+The inspector uses lower camelCase names such as `implHash`, `canonicalBody`, `bodyHash` and `selectedManifest`. It renders validated canonical text and logical values. AST views can be derived for diagnostics.
 
 ### 5.10 Extension slots
 
@@ -1829,6 +1821,201 @@ linked graph paths until the exact catalog and the complete dependency
 and proof closure are verified. No comparison publishes a package,
 qualifies a release migration or authorizes a kernel call.
 
+### 5.14 Additional table codecs and candidate index
+
+The table encodings below supplement the profile's core codec. Sections marked candidate or proposed require explicit profile adoption.
+
+### Typed table records
+
+Table records use explicit Protobuf fields, named messages and closed `oneof` variants. Reject unknown fields and noncanonical records. The table below identifies the structured payloads. A release reader selects the precise wire schema for its registered profile.
+
+| Table | Structured payloads |
+| --- | --- |
+| `exports` | Required `declaration: CExportDeclaration`. |
+| `functions` | Unified records store the versioned canonical text and exact function identities. The foreign declaration is represented in the canonical text. |
+| `contracts` | Optional `state_signature: StateSignature` and ordered `review_records: repeated ContractReview`. A state role shape selects a view or an exact structure implementation. |
+| `contract_rules` | Optional `predicate: RulePredicate`. Its `oneof` selects a Boolean, expression, state predicate, process case, or conversion check. A state predicate selects a Boolean, signed integer, field observation, negation, or binary expression. |
+| `structures` | Required `canonical_declaration: StructureDeclaration`, with named fields, parents, copy policy, and optional contract, cleanup, resource, and variants. |
+| `structure_types` | An exact `type_hash` and its pinned `layout_hash`. The declaration supplies logical members. |
+| `structure_layouts` | Required `target_abi_profile: TargetAbiProfile` and `layout_descriptor: LayoutDescriptor`, with byte offsets, sizes, alignment, padding, and stride. |
+| `constants` | Required `canonical_declaration: ConstantDeclaration` with a literal or enumeration arm. |
+
+`ExportRecord` has the composite primary key `(version_hash, interface_hash)`.
+Its required fields are `1 version_hash: string`, `2 interface_hash: string`,
+and `3 declaration: CExportDeclaration`. The hashes reference `VERSIONS` and
+`INTERFACES`. The declaration has required `1 abi: string` and
+`2 symbol: string`, with optional `3 signature: CSignatureDeclaration`.
+The [source schema](https://github.com/aivibeflow/LLMLang-neuroslope/blob/fa48200a20f0bf6462a2052d66670275467b5ea9/draft/build/library/proto/spg.proto) records the baseline field numbers and message types. Apply the explicit format changes in this ADR when adopting this format.
+Reject unsupported profile and edition combinations before reading
+any tables. The MCP inspector exposes decoded logical values for unified bodies and version selections.
+
+#### Constant records
+
+The typed Protobuf representation stores one declaration
+arm per row. Scalar type identifiers use stable numbers, and integer
+literal values use Protobuf integer encodings.
+
+| Message | Protobuf fields |
+| --- | --- |
+| `ConstantRecord` | `2 constant_hash: string`, `3 name: string`, and `5 canonical_declaration: ConstantDeclaration` are required logically. Fields 1 and 4 and the name `key` are reserved. |
+| `ConstantDeclaration` | Required oneof with `1 literal: ConstantLiteral` or `2 enumeration: ConstantEnum`. |
+| `ConstantLiteral` | `1 type: ConstantScalar` is required. The value oneof contains `2 bool_value: bool` for `Bool`, `3 signed_value: sint64` for signed integers, or `4 unsigned_value: uint64` for unsigned integers. An explicit zero or false still selects an arm. |
+| `ConstantEnum` | `1 copy_forbidden: bool`, where omitted or false means `copyable` and true means `forbidden`. `2 variants: repeated ConstantVariant` preserves declaration order and must contain at least one entry. |
+| `ConstantVariant` | Required `1 name: string` and packed `2 payload: repeated ConstantScalar`. An empty payload denotes a unit variant. |
+
+Scalar type IDs are `BOOL=1`, `I8=2`, `I16=3`, `I32=4`, `I64=5`,
+`U8=6`, `U16=7`, `U32=8`, and `U64=9`. Type ID 0 is
+`CONSTANT_SCALAR_UNSPECIFIED`. A declaration must use an assigned
+nonzero ID. Decode to the canonical logical row before
+validating the declaration and checking the record Content Hash.
+Reject a missing value arm, a value arm incompatible with the scalar type,
+or a numeric value outside its declared type. The textual digest encoding
+remains 64 lowercase hexadecimal digits.
+
+
+#### UTF-8 constant encoding
+
+In a future repository profile, extend the typed constant record with
+`ConstantScalar.UTF8 = 10` and the literal value oneof arm
+`5 utf8_value: string` in `ConstantLiteral`. A UTF-8 literal uses type
+`UTF8` and a present `utf8_value`, including for empty text. The UTF-8
+identifier is valid for this literal arm. Enum payload types retain
+their existing scalar set. All existing field numbers, hash encodings,
+and framing rules carry forward. The logical row and its hashes stay
+independent of the wire representation.
+
+Assign the new repository profile before enabling the writer. Existing profiles, including v14 and
+v15, retain their current meanings and accepted scalar sets. A reader selects the schema from the
+repository profile and validates text and literal-arm agreement before
+admitting the logical row. This decision does not register an adopting profile. Current writers
+continue to use their existing profiles.
+
+#### Fixed scalar array records
+
+Candidate increment under [ADR-021](../adr/021-structures-and-data-layout.md).
+
+Persist the new member as Protobuf `MemberType.fixed_array` oneof tag
+6, whose `FixedScalarArray` message has `optional string element = 1`
+and `optional uint64 length = 2`. Both fields must be present.
+Existing oneof tags 1–5 and their encodings are unchanged. Non-array
+records keep their canonical bytes and hash preimages.
+
+#### Verification run records
+
+In an adopting repository profile, add the optional message
+`VerificationRunRecord.certificate = 8`, with `string format = 1` and
+`bytes payload = 2` inside the certificate message. Use optional string
+fields 9, 10 and 11 for `certificate_size_bytes`, `solver_cpu_ns` and
+`certificate_cpu_ns`, respectively. Field 6 remains reserved. Existing runs require no backfill. [ADR-029](../adr/029-caller-scoped-verification-obligations.md) governs run admission, certificate selection and reuse.
+
+#### Static variable records
+
+The Protobuf row contains exactly `name`, `struct_impl_hash` and `canonical_initializer`. The physical dump and index use the canonical JSON string `[package,name,ContentHash]` as the record key to retain revisions. Verify the key, decoded row and frame/index digest on read. The revision suffix belongs to the physical key and does not enter the logical hash preimage. [ADR-062](../adr/062-package-private-static-variables.md) specifies the logical row and revision identity.
+
+#### Syscall boundary rule records
+
+The Protobuf `RulePredicate.syscall_boundary` message contains the exact `implementation_hash`, ABI and kernel provenance, and the syscall entry. Admit it as a function contract rule under [ADR-059](../adr/059-linux-syscall-result-domains.md). The contract and provenance policy come from that decision.
+
+#### Scheduling effect rule records
+
+Use Protobuf oneof arm `RulePredicate.scheduling_effects = 7`. Its `SchedulingEffectBound` message has one required logical member, `optional uint32 allowed_mask = 1`. The oneof arm and field presence distinguish an explicit zero bound from malformed data or absence of the rule. [ADR-070](../adr/070-scheduling-effect-contracts.md) defines the rule semantics and native catalog evidence.
+
+#### Proposed contract composition records
+
+This schema requires an adopting profile under [ADR-085](../adr/085-function-contract-composition.md). `StateSignature` and `ContractReview` retain their existing wire definitions.
+
+```protobuf
+message ContractRecord {
+  reserved 1, 4, 5, 9;
+  reserved "key", "profile", "typed_signature";
+  optional string contract_hash = 2;
+  optional string contract_kind = 3;
+  StateSignature state_signature = 6;
+  repeated string user_request_texts = 7;
+  repeated ContractReview review_records = 8;
+  ContractComposition composition = 10;
+}
+
+message ContractComposition {
+  oneof expression {
+    string ref = 1;
+    ContractOperands all_of = 2;
+    ContractOperands any_of = 3;
+  }
+}
+
+message ContractOperands {
+  repeated ContractComposition items = 1;
+}
+```
+
+### Historical release reader notes
+
+A supported release uses its registered codec. Older C imports use the schema below. Unified foreign functions use canonical text and an exact import declaration.
+
+`CImportDeclaration` has required `1 abi: string`, `2 symbol: string`,
+`3 linkage: string`, and `6 library: string`. Field 4 is reserved.
+Optional fields are `5 signature: CSignatureDeclaration` and `7 effect: string`.
+The library is a base name selected for the declared ABI and linkage. In
+either declaration, the signature contains ordered `1 parameters: repeated CParameterSlot` and required
+`2 result: CTypeAliasSlot`. Both slot types contain optional `1 type: string` for the C type alias.
+`CParameterSlot` also contains optional `2 name: string`. The alias overrides
+the default C type. An explicit parameter name must be a valid C identifier,
+and the effective names must be unique. The C header uses the explicit name
+or generates `arg_N` from its zero-based position.
+
+#### Candidate fixed-width table index (`index-v1`)
+
+A future repository profile must explicitly select `index-v1` before
+using it. Preserve one `<table>.dump` and one `<table>.index.bin` per
+table. Choose the codec through the registered repository profile for the manifest edition. Never reinterpret
+an existing profile, infer a codec from available files, or fall back to
+an alternate index after a validation failure. The persistent structure
+uses the following required fields, with no padding or trailer. Integers
+are unsigned little-endian. Byte positions are zero-based. The 16-byte
+header is followed by exactly `count` 40-byte entries.
+
+| Byte position | Field | Type | Constraint |
+| --- | --- | --- | --- |
+| 0 | `magic` | 4 bytes | ASCII `LLIX` (hex `4c 4c 49 58`). |
+| 4 | `version` | u32 | Exactly 1. |
+| 8 | `count` | u64 | Number of frames in this table's dump. Zero for an empty table. |
+| `16 + 40 × i` | `content_hash` | 32 bytes | Raw SHA-256 Content Hash of the referenced frame's logical record. Unique key within this table. |
+| `48 + 40 × i` | `frame_offset` | u64 | Unique start of the corresponding frame header, measured from the beginning of the companion dump. |
+
+For `0 ≤ i < count`, entries are strictly increasing by unsigned
+lexicographic order of the raw hash bytes. Dump frames remain in row
+key order, so offsets need not increase in index order. Check that the
+file has exactly `16 + 40 × count` bytes using checked arithmetic before
+allocation or seek. An empty index contains the 16-byte header alone.
+Reject unknown magic or version, arithmetic overflow, truncation,
+trailing data, duplicate hashes or offsets, and out-of-order hashes.
+
+The companion dump begins with the eight bytes `4c 4c 53 50 47 0b 0d 0a`.
+A frame contains the compressed and uncompressed lengths (two u32
+little-endian fields), the raw 32-byte Content Hash, then the independent
+LZ4 block. Full validation scans the dump, verifies record boundaries,
+lengths, decoding and recomputed hashes, and requires exact equality
+with the canonical index regenerated from all frames. Reject missing
+or extra entries, offsets other than exact frame starts, out-of-bounds
+ranges and mismatched hashes. Explicit recovery can rebuild the index
+from a verified dump. Never replace a valid generation with a partial one.
+
+For a validated immutable generation, support binary search by hash
+and parallel reads of disjoint entry ranges without materializing the
+entire index. A validated cache hit skips the frame read and decode.
+On a miss, validate the selected frame bounds and compare the indexed,
+stored and recomputed hashes. An isolated lookup does not establish
+full dump integrity. An implementation unable to address a valid file
+must report a resource limit explicitly and leave the package intact.
+
+Migration validates the source using its own profile, emits the selected
+destination encoding in a new generation and checks it before publication.
+Re-encoding only an index preserves logical records and semantic hashes.
+Retain existing snapshots for replay. A million entries require
+40,000,016 bytes, including the header. This is a size calculation.
+Processing time, peak memory and Git delta costs require measurement.
+
 ## 6. Publication, the write path
 
 The diagram is the proposed publication protocol. It shows the order that keeps `VersionHash` free of self-reference.
@@ -1941,7 +2128,7 @@ flowchart TD
 | A-2 | Require a supported edition and the current registry digest before reading tables. Recognition alone grants no execution authority. | I-3, I-5 |
 | A-3 | Require exactly the 17 tables, each with a dump and an index. | T-1 |
 | A-4 | For every record: frame check, decode, canonical re-encode, key equality, storage Content Hash, ascending unique keys. | V-3 to V-11 |
-| A-5 | Apply the table rules: import keys and versions; `BodyHash` and `ImplHash` recomputation and target scopes; `VersionHash` recomputation, agreement of `SelectedManifest.profile` with the edition and stamped-table equality; local membership; static declaration ContentHashes and name uniqueness. | V-12 |
+| A-5 | Apply the table rules: import keys and versions; `BodyHash` and `ImplHash` recomputation and target scopes; `VersionHash` recomputation, the manifest-derived edition input and stamped-table equality; local membership; static declaration ContentHashes and name uniqueness. | V-12 |
 | A-6 | Build the graph: primary-key uniqueness, rejection of conflicting payloads under one identity, reference resolution of section 4.8, binding scopes against implementation scopes, contract membership, and for a `primitive_call` the reference re-derivation and the operator-authorized provider rule of section 5.11. | V-13 |
 | A-7 | Link authorized providers by package name and exact `VersionHash`. Apply edition and registry checks. For replay compare the recorded root, reached dependency edges and native selections against the resolved inputs. | P022, A061 |
 | A-8 | Reject the candidate atomically on any failure, leaving the previously committed state unchanged. | A073 |
@@ -2028,7 +2215,7 @@ The profile is enabled in the production wire only when every gate holds. A part
 
 | Gate | Must hold | Evidence |
 |---|---|---|
-| AG-1 | Implement and review the approved O-6 ContentHash rule. Require `SelectedManifest.profile` to equal the package edition. Verify that removing field 1 from `UnifiedPackageManifest` preserves `VersionHash` for the same selection. The unified profile has no whole-package identity. | Recorded decision and conformance evidence |
+| AG-1 | Implement and review the approved O-6 ContentHash rule. Reject field 1 in the stored selection and reconstruct the edition input from the package manifest. Verify that the same edition and selection produce the same `VersionHash`. The unified profile has no whole-package identity. | Recorded decision and conformance evidence |
 | AG-2 | Semantic equivalence (item 018): compare unchanged supported programs across frontends package-wide for each edition to be enabled. For pre-release corrections, account for every retired row and verify the current implementation, contracts and dependent graph separately. Preserve rejection evidence without asserting equivalence. | Item 018 criteria met |
 | AG-3 | AST family completeness for the initially enabled edition `2.5.8.1.1` (owner decision of 2026-12-12): every row of the AST coverage contract is implemented and admitted for that edition, including the families of O-1. Enabling any further edition requires the edition admission matrix of O-2 and the same completeness for that edition. | Items 005 to 017 criteria met |
 | AG-4 | Publication closure: the production membership projection, closure validation and `VersionHash` computation omit no semantically significant object. | Items 019, 020, 045 and 057 criteria met |
