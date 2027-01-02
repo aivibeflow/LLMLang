@@ -2,6 +2,28 @@ use llmlang_server::{Server, StateStore};
 use serde_json::json;
 
 #[test]
+fn unified_scalar_array_length_uses_the_reserved_builtin() {
+    let parent = tempfile::tempdir().unwrap();
+    let mut server = Server::open(&parent.path().join("memory")).unwrap();
+    let workspace = server.call("create_package", json!({"name": "array_length"})).unwrap();
+    let change = |callee: &str| json!({
+        "workspace_id": workspace["workspace_id"], "expected_revision": 0,
+        "idempotency_key": callee,
+        "operations": [
+            {"op": "put_contract", "id": "plain", "rules": []},
+            {"op": "put_function", "id": "length", "signature": "() -> USize",
+             "canonical_body": format!("{{ let a = [1u8, 2u8]; return {callee}(a); }}"),
+             "provided_contract": {"local": "plain"}}
+        ]
+    });
+    let error = server.call("apply_change_set", change("slice::len")).unwrap_err();
+    assert!(error.message.contains("retained package requirements"), "{error}");
+    let edited = server.call("apply_change_set", change("builtin__len")).unwrap();
+    assert_eq!(edited["revision"], 1);
+    assert!(edited["identities"]["length"].is_string());
+}
+
+#[test]
 fn sqlite_cannot_open_or_create_a_state_directory() {
     let parent = tempfile::tempdir().unwrap();
     let root = parent.path().join("disabled");

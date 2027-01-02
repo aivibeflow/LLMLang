@@ -31,7 +31,7 @@ impl<'a> Requirements<'a> {
         let authored = if candidates.is_empty() {
             BTreeSet::new()
         } else {
-            scalar_source::qualified_calls(source).0
+            scalar_source::qualified_calls(source)
         };
         Ok(Self { package, owner, authored, candidates })
     }

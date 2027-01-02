@@ -356,14 +356,13 @@ the fixed 64-bit unsigned size type in signatures, annotations and casts.
 In the non-unified source profile, the
 [sequence provider](../build/server/atomic_builtins.py) exposes
 `builtin::len(value)` through a pinned interface. Its implementation
-calls the provider-only primitive `builtin__len` on a shared
-`Sequence<T>` and returns `Usize`. The direct syntax below uses the same
-length operation without requiring that package.
+calls `builtin__len` on a shared `Sequence<T>` and returns `Usize`.
+In a unified scalar body, `builtin__len(array)` returns the element
+count of a local array as `USize` and requires no package import.
 
-`slice::len(value)` returns the element count of an array, slice, vector,
-or launch argument list as `USize`. It evaluates the operand once and
-borrows it for the call. An explicitly bound
-`slice.len` interface retains call resolution priority.
+The native source path supports `slice::len(value)` for supported arrays,
+slices, vectors and launch argument lists. An explicitly bound `slice.len`
+interface retains call resolution priority.
 `slice::split_at_mut(view, index)` takes an exclusive slice view and a
 `USize` index. It returns `Some((left, right))` with the elements before
 and from the index, or `None` if the index exceeds the length.

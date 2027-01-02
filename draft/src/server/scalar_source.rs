@@ -347,7 +347,7 @@ pub(super) fn project_canonical_source_with_references(
         let block = if form == ScalarCallableForm::Total { total_body(&syntax).unwrap() } else { &syntax };
         let references = packages.keys().cloned().collect::<Vec<_>>();
         let context = SourceContext {
-            ordinary_control: false, active_size: false, calls: Some(QualifiedCalls { imports, references: &references, legacy_array_length: false }),
+            ordinary_control: false, active_size: false, calls: Some(QualifiedCalls { imports, references: &references }),
         };
         (form, signature.into_scalar().map_err(validation)?, json!(statements_with_calls(block, context)?))
     };
@@ -719,7 +719,6 @@ struct SourceContext<'a> {
 struct QualifiedCalls<'a> {
     imports: &'a [llmlang_spg::unified_imports::Import],
     references: &'a [PackageCall],
-    legacy_array_length: bool,
 }
 
 /// The caller's declared slots and retained prototypes. Provider versions
@@ -737,29 +736,21 @@ impl RequirementContext {
 }
 
 pub(super) fn has_qualified_calls(source: &str) -> bool {
-    !qualified_calls(source).0.is_empty()
+    !qualified_calls(source).is_empty()
 }
 
-/// Second flag permits the local length intrinsic only in the absence
-/// of a retained requirement. Other callers keep the full path scan.
-pub(super) fn qualified_calls(source: &str) -> (BTreeSet<String>, bool) {
+pub(super) fn qualified_calls(source: &str) -> BTreeSet<String> {
     use syn::visit_mut::VisitMut;
     if !source.contains("::") {
-        return (BTreeSet::new(), false);
+        return BTreeSet::new();
     }
-    struct Qualified { names: BTreeSet<String>, other: bool, length: bool, array: bool }
+    #[derive(Default)]
+    struct Qualified(BTreeSet<String>);
     impl VisitMut for Qualified {
-        fn visit_expr_mut(&mut self, expr: &mut Expr) {
-            self.array |= matches!(expr, Expr::Array(_) | Expr::Repeat(_));
-            visit_mut::visit_expr_mut(self, expr);
-        }
         fn visit_expr_call_mut(&mut self, call: &mut ExprCall) {
-            let length = super::callable_source::slice_len_path(call).is_some();
             if let Expr::Path(path) = call.func.as_ref() {
                 if path.qself.is_none() && path.path.segments.len() >= 2 {
-                    self.length |= length;
-                    self.other |= !length;
-                    self.names.insert(path.path.segments.iter()
+                    self.0.insert(path.path.segments.iter()
                         .map(|segment| segment.ident.to_string()).collect::<Vec<_>>().join("."));
                 }
             }
@@ -767,11 +758,11 @@ pub(super) fn qualified_calls(source: &str) -> (BTreeSet<String>, bool) {
         }
     }
     let Ok(mut block) = syn::parse_str::<Block>(source) else {
-        return (BTreeSet::new(), false);
+        return BTreeSet::new();
     };
-    let mut visit = Qualified { names: BTreeSet::new(), other: false, length: false, array: false };
-    visit.visit_block_mut(&mut block);
-    (visit.names, visit.length && visit.array && !visit.other)
+    let mut qualified = Qualified::default();
+    qualified.visit_block_mut(&mut block);
+    qualified.0
 }
 
 /// Build the retained requirement catalog from the adopting profile's own
@@ -782,7 +773,7 @@ pub(super) fn unified_requirement_context(package: &Package, source: &str) -> Re
         return Ok(None);
     }
     let (imports, mut requirements) = retained_requirements(package)?;
-    let names = qualified_calls(source).0;
+    let names = qualified_calls(source);
     requirements.retain(|r| names.contains(&r.qualified_interface.replace("::", ".")));
     if requirements.is_empty() {
         return Ok(None);
@@ -831,27 +822,19 @@ fn checked_requirements(
 pub(super) fn lower_unified_scalar(
     package: &Package, source: &str, parameters: &[(String, String)],
 ) -> Result<(Value, Option<RequirementContext>)> {
-    let (qualified, local_length) = qualified_calls(source);
+    let qualified = qualified_calls(source);
     let version = &package.manifest.language_version;
     if qualified.is_empty() {
         let context = SourceContext { ordinary_control: true, active_size: true, calls: None };
         return Ok((lower_source(source, version, context, parameters)?, None));
     }
     let (imports, references) = retained_requirements(package)?;
-    if references.is_empty() && !local_length {
+    if references.is_empty() {
         return Err(super::invalid(
             "the qualified package calls do not resolve against the candidate's retained package requirements",
         ));
     }
-    // An occupied namespace must resolve through the retained graph even
-    // if its native slot has no usable prototype. Never fall back on error.
-    let path = super::native::SLICE_LEN;
-    let legacy_array_length = qualified.contains(&path.replace("::", "."))
-        && llmlang_spg::unified_imports::retained_qualified_candidates(
-            &imports, &package.tables["interfaces"], path,
-        ).map_err(validation)?.is_none()
-        && super::changes::local_interface(package, path)?.is_none();
-    let calls = Some(QualifiedCalls { imports: &imports, references: &references, legacy_array_length });
+    let calls = Some(QualifiedCalls { imports: &imports, references: &references });
     let ir = lower_source(source, version, SourceContext { ordinary_control: true, active_size: true, calls }, parameters)?;
     let mut used = BTreeSet::new();
     super::obligations::collect_package_calls(&ir, &mut used)?;
@@ -1491,8 +1474,9 @@ fn expression_with_calls(expr: &Expr, context: SourceContext<'_>) -> Result<Valu
             assignment_literal(&access.index, "usize", &Value::Null, &mut index)?;
             Ok(json!(["index", base[1], index]))
         }
-        Expr::Call(call) if context.active_size && super::callable_source::slice_len_path(call).is_some()
-            && context.calls.is_none_or(|calls| calls.legacy_array_length) => {
+        Expr::Call(call) if context.active_size && call.attrs.is_empty()
+            && matches!(call.func.as_ref(), Expr::Path(path) if path.qself.is_none()
+                && path.attrs.is_empty() && path.path.is_ident(llmlang_spg::primitive::SEQUENCE_LENGTH)) => {
             if call.args.len() != 1 { return Err(diagnostic(call.span(), "expected one array binding")); }
             let base = expression_with_calls(&call.args[0], context)?;
             if base[0] != "var" { return Err(diagnostic(call.span(), "expected a local array")); }
@@ -1949,24 +1933,22 @@ pub(crate) mod canonical_ast_tests {
     }
 
     #[test]
-    fn array_length_cannot_bypass_a_native_slot_or_an_unbound_declaration() {
+    fn scalar_array_length_has_a_reserved_spelling() {
         let mut package = Package::empty(llmlang_spg::Manifest {
             language_version: llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION.into(),
             language_component_registry_digest: llmlang_spg::language_component_registry_digest(),
             dependencies: BTreeMap::new(),
         }).as_unified_profile().unwrap();
-        let source = "{ let values = [1u8, 2u8]; return slice::len(values); }";
+        let source = "{ let values = [1u8, 2u8]; return builtin__len(values); }";
         let lower = |package: &Package| lower_unified_scalar(package, source, &[]);
         assert!(lower(&package).is_ok());
+        let qualified = source.replace("builtin__len", "slice::len");
+        assert!(lower_unified_scalar(&package, &qualified, &[]).is_err());
         package.tables.get_mut("imports").unwrap().insert("slice:native_package".into(), json!({
             "library": "slice", "type": "native_package", "version": "ab".repeat(32),
         }));
-        assert!(lower(&package).is_err());
-        package.tables.get_mut("imports").unwrap().clear();
-        for name in ["slice.len", "slice::len"] {
-            package.tables.get_mut("interfaces").unwrap().insert("prototype".into(), json!({"name":name}));
-            assert!(lower(&package).is_err());
-        }
+        assert!(lower(&package).is_ok());
+        assert!(lower_unified_scalar(&package, &qualified, &[]).is_err());
     }
 
     #[test]

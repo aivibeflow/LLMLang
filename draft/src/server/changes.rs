@@ -1948,7 +1948,7 @@ pub(super) fn descriptor_call(
 fn source_descriptor_call(
     package: &Package, owner: &str, source: &str, required: super::syscall_contracts::DescriptorUse,
 ) -> Result<llmlang_spg::canonical_ast::PackageCall> {
-    let (paths, _) = super::scalar_source::qualified_calls(source);
+    let paths = super::scalar_source::qualified_calls(source);
     let path = descriptor_path(&paths, required)?
         .ok_or_else(|| invalid("missing typed descriptor call"))?;
     descriptor_call(package, owner, path, required)

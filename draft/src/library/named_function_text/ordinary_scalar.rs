@@ -27,7 +27,8 @@ fn render_body(value: &Value, packages: bool, words: bool) -> Result<String> {
                 Ok(format!("[{}]", values.join(", ")))
             }
             Some([tag, name]) if packages && tag == "len" =>
-                Ok(format!("slice::len({})", expr(&json!(["var", name]), packages)?)),
+                Ok(format!("{}({})", crate::primitive::SEQUENCE_LENGTH,
+                    expr(&json!(["var", name]), packages)?)),
             Some([tag, name, index]) if packages && tag == "index" =>
                 Ok(format!("{}[{}]", expr(&json!(["var", name]), packages)?, expr(index, packages)?)),
             Some([tag, literal])
@@ -550,9 +551,9 @@ fn expression(value: &Expr, paths: &PackagePaths<'_>) -> Result<Value> {
                 return Err(invalid("expected a named scalar callee"));
             };
             let mut arguments = call.args.iter();
-            if callee.path.segments.len() == 2 && callee.path.segments[0].ident == "slice"
-                && callee.path.segments[1].ident == "len" && call.args.len() == 1
-                && !paths.contains_key("slice.len") {
+            if callee.qself.is_none() && callee.attrs.is_empty() && call.attrs.is_empty()
+                && callee.path.is_ident(crate::primitive::SEQUENCE_LENGTH) {
+                if call.args.len() != 1 { return Err(invalid("expected one array binding")); }
                 let base = expression(&call.args[0], paths)?;
                 if base[0] != "var" { return Err(invalid("expected local array name")); }
                 return Ok(json!(["len", base[1]]));

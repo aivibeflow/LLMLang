@@ -562,7 +562,7 @@ mod provider_tests {
             let label = "{path}(p, b)";
             other::{path}(p, b)
         }} }}"#);
-        let (paths, _) = crate::scalar_source::qualified_calls(&source);
+        let paths = crate::scalar_source::qualified_calls(&source);
         for ((_, required), expected) in open::SITES.into_iter().zip([Some(allocate), None, Some(fd)]) {
             let selected = crate::changes::descriptor_path(&paths, required)?;
             assert_eq!(selected.map(|name| name.replace('.', "::")), expected);

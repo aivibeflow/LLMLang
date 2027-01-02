@@ -218,7 +218,7 @@ pub(super) fn check(
     provided: &str,
     target: native::Target<'_>,
 ) -> Result<()> {
-    let (calls, _) = crate::scalar_source::qualified_calls(source);
+    let calls = crate::scalar_source::qualified_calls(source);
     local::check(owner, package, signature, source, provided, target, &calls)?;
     if !calls.iter().any(|path| path.starts_with("loan.")) {
         return Ok(());

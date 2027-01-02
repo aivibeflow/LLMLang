@@ -291,7 +291,7 @@ fn check_linux_source(package: &Package, signature: &Value, source: &str) -> Opt
     errors.arms.clear();
 
     let required = Mode::Read.descriptor_use();
-    let (paths, _) = crate::scalar_source::qualified_calls(source);
+    let paths = crate::scalar_source::qualified_calls(source);
     let path = crate::changes::descriptor_path(&paths, required).ok()??;
     let read = llmlang_spg::linux_review::path(required.reviewed_role(path)?).ok()?;
     let expected: Block = parse_quote!({
