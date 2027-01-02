@@ -3,14 +3,14 @@
 - **Status** — Accepted
 - **Accepted** — 2026-12-08
 - **Date** — 2026-11-30
-- **Design sources** — [RT-04 ownership alternatives](../../research/language-design/RT-04/RT-04-TYPE-EFFECT-OWNERSHIP-AND-CAPABILITY-ALTERNATIVES.md) · [Concurrent mutable state](../../research/language-design/RT-04/RESEARCH-SCENARIO-61-CONCURRENT-MUTABLE-STATE-AND-MEMORY-MODEL.md) · [RT-13 lowering obligations](../../research/compiler-and-translation/RT-13/RESEARCH-SCENARIO-116-ATOMIC-BACKEND-LOWERING-OBLIGATIONS.md) · [Rust atomic module](https://doc.rust-lang.org/stable/std/sync/atomic/) · [C++20 reference text N4861](https://timsong-cpp.github.io/cppwp/n4861/atomics.order)
+- **Design sources** — [Rust atomic module](https://doc.rust-lang.org/stable/std/sync/atomic/) · [C++20 reference text N4861](https://timsong-cpp.github.io/cppwp/n4861/atomics.order)
 - **Scope** — Ownership, borrowing, shared memory, atomics, and memory effects of scoped foreign operations.
 
 ## Context
 
 Threads and migrating coroutines need observable rules for memory access and publication. Safe LLMLang code should have Rust-style ownership and data-race freedom while still supporting shared-memory runtimes, foreign interfaces, and explicit weak atomics. A scheduler can interleave safe tasks at suspension points. Memory safety does not imply deterministic results, freedom from deadlocks, or application-level invariants.
 
-The repository experiments separate global interleavings from per-object coherence. An acquire that sees a particular number can observe a different write from the intended release. The release relay and fence studies supply bounded witnesses for these distinctions. The backend study identifies separate target-width and optimization obligations. These studies validate discriminators rather than a complete memory model or a port of Rust's unsafe aliasing rules. [Store buffering](../../research/language-design/RT-04/RESEARCH-SCENARIO-113-STORE-BUFFERING-MEMORY-ORDERS.md) · [Release sequences](../../research/language-design/RT-04/RESEARCH-SCENARIO-114-RELEASE-SEQUENCES-AND-ACQUIRE-RELAY.md) · [Fences and SC](../../research/language-design/RT-04/RESEARCH-SCENARIO-115-FENCES-AND-SEQUENTIAL-CONSISTENCY.md) · [Coherence](../../research/language-design/RT-04/RESEARCH-SCENARIO-117-ATOMIC-WRITE-READ-COHERENCE.md) · [Execution witnesses](../../research/language-design/RT-04/RESEARCH-SCENARIO-118-ATOMIC-EXECUTION-RELATIONS.md) · [RMW and fences](../../research/language-design/RT-04/RT-04-RMW-RELEASE-SEQUENCES-AND-FENCES-2026-11-24.md) · [Target evidence](../../research/compiler-and-translation/RT-13/RT-13-ATOMIC-BYTE-WORD-LOWERING-2026-11-24.md)
+The repository experiments separate global interleavings from per-object coherence. An acquire that sees a particular number can observe a different write from the intended release. The release relay and fence studies supply bounded witnesses for these distinctions. The backend study identifies separate target-width and optimization obligations. These studies validate discriminators rather than a complete memory model or a port of Rust's unsafe aliasing rules.
 
 ## Decision
 

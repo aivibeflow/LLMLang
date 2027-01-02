@@ -10,7 +10,7 @@ Project immutable SPG objects into relations that resolve exact references and s
 
 ## Tables and fields
 
-PK means primary key and FK means foreign key. All fields are required unless marked optional. Collection fields can be empty. Types describe logical values. Physical SQL types and indexes are open. [Entity–relationship diagram](../../research/semantic-representation/RT-35/MVP-RELATIONAL-SCHEMA-DIAGRAM.md#entityrelationship-diagram)
+PK means primary key and FK means foreign key. All fields are required unless marked optional. Collection fields can be empty. Types describe logical values. Physical SQL types and indexes are open.
 
 ### VERSIONS
 

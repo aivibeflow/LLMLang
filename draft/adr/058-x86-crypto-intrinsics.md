@@ -3,7 +3,6 @@
 - **Status** — Accepted
 - **Accepted** — 2026-12-08
 - **Date** — 2026-11-30
-- **Design sources** — [Translation validation](../../research/compiler-and-translation/RT-13/RT-13-ALIVE2-VELLVM-COVERAGE-2026-11-24.md) · [Defined behavior and poison](../../research/compiler-and-translation/RT-13/RESEARCH-SCENARIO-96-LLVM-UB-POISON-AND-SEMANTIC-PRESERVATION.md) · [Scoped verification assumptions](../../research/formal-verification/RT-36/RT-36-FORMAL-VERIFICATION-ASSUMPTIONS-AND-TRUST.md)
 - **Scope** — Functional and leakage contracts for the admitted x86 cryptographic instruction forms.
 
 ## Context

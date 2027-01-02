@@ -4,7 +4,6 @@
 - **Accepted** — 2026-11-25
 - **Date** — 2026-11-20
 - **Decision owners** — LLMLang project
-- **Related research** — [RT-21 — Self-Development, Bootstrap, and Migration Roadmap](../../research/toolchain-and-collaboration/RT-21/RT-21-LLMLANG-SELF-DEVELOPMENT-AND-BOOTSTRAP-ROADMAP.md)
 - **Scope** — The compiler bootstrap sequence and the C11 interface required by that sequence.
 
 ## Context
@@ -107,8 +106,6 @@ alone cannot qualify a translator or admit the bootstrap profile.
 
 See [destruction order](054-structure-operations-and-object-behavior.md#lifetime-and-release) and
 [acquisition identity](065-affine-resource-contracts.md).
-
-[Owned-buffer alternatives](https://github.com/aivibeflow/LLMLang/blob/87c041238c81dbcee25992018fb14b9d77df32f7/tools/bootstrap/host-boundary/owned-buffer-proposal.md) record the design discussion.
 
 ## Alternatives considered
 

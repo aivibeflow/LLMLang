@@ -54,7 +54,7 @@ Fixed-width entries remove hex and decimal parsing and permit direct byte
 addressing. They do not prevent an insertion near the start of the dump
 from changing many frame offsets. Keep the one-index design and measure
 the consequences on representative Git histories before considering
-additional partitioning. [RT-27 storage requirements](../../research/toolchain-and-collaboration/RT-27/RT-27-SPG-REPOSITORY-STORAGE-FORMAT-REQUIREMENTS.md)
+additional partitioning.
 
 ## Validation before claiming support
 
@@ -69,4 +69,4 @@ additional partitioning. [RT-27 storage requirements](../../research/toolchain-a
 
 ### Implementation checks
 
-Verify byte-identical export under a fixed profile, clean-checkout reconstruction, index rebuild and corruption rejection, cache hits without payload reads, and independent reads of multiple record ranges in one data file. Check canonical encoding across the supported Toolchain implementations and measure the resulting format on representative SPG workloads. [RT-27 storage requirements](../../research/toolchain-and-collaboration/RT-27/RT-27-SPG-REPOSITORY-STORAGE-FORMAT-REQUIREMENTS.md)
+Verify byte-identical export under a fixed profile, clean-checkout reconstruction, index rebuild and corruption rejection, cache hits without payload reads, and independent reads of multiple record ranges in one data file. Check canonical encoding across the supported Toolchain implementations and measure the resulting format on representative SPG workloads.

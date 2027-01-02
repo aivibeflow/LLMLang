@@ -6,7 +6,7 @@
 
 ## Context
 
-A file descriptor number can be observed, copied, and reused by the kernel. A predicate over the number cannot establish the authority to close that instance of the resource. Operation failures can also produce different ownership outcomes. Some release operations consume the resource on an error, and others return a live owner for recovery. [Cleanup failure and ownership transfer](../../research/language-design/RT-04/RESEARCH-SCENARIO-39-CLEANUP-FAILURE-AND-OWNERSHIP-TRANSFER.md) · [Ownership in matched results](../../research/language-design/RT-04/RESEARCH-SCENARIO-119-OWNED-RESULT-MATCHING.md)
+A file descriptor number can be observed, copied, and reused by the kernel. A predicate over the number cannot establish the authority to close that instance of the resource. Operation failures can also produce different ownership outcomes. Some release operations consume the resource on an error, and others return a live owner for recovery.
 
 ## Decision
 
@@ -37,8 +37,7 @@ The diagram tracks one acquisition identity. The retaining and unknown branches 
 ## Linux application descriptor ownership (D)
 
 On 2026-12-26 at 19:43:49 MSK the owner accepted the ownership model
-(D only) in the [review proposal](https://github.com/aivibeflow/LLMLang/blob/84b80f0f8c84d7cab75d5b187603e6373fe2abd7/draft/reports/proposal-059-linux-application-roles.md)
-at `fd0f47ac90991fc339db5b570c57fe9698af79f7`. This amendment covers
+(D only) at `fd0f47ac90991fc339db5b570c57fe9698af79f7`. This amendment covers
 the Linux x86-64 pipe and loopback examples. It adds only three possible
 issuers, conditional on independently established successful acquisition.
 A failed call issues nothing, even if output bytes changed. An uncertain

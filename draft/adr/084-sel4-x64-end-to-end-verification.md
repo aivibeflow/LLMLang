@@ -7,7 +7,7 @@
 
 ## Context
 
-RT-38 investigates bounded RV64 microkernel examples and reuse of seL4 Isabelle/HOL proofs. The original X64 PC99 verified configuration establishes functional correctness at the C level without fast path or VT-x; binary and security correctness are not listed for X64. See [upstream verified configurations](https://docs.sel4.systems/projects/sel4/verified-configurations.html), [proofs](https://sel4.systems/Verification/proofs) and the [research audit](../../research/runtime-and-systems/RT-38/RT-38-SEL4-X64-END-TO-END.md). The original proofs are tied to specific C semantics, configurations and assumptions; an LLMLang port does not inherit them by source substitution.
+RT-38 investigates bounded RV64 microkernel examples and reuse of seL4 Isabelle/HOL proofs. The original X64 PC99 verified configuration establishes functional correctness at the C level without fast path or VT-x; binary and security correctness are not listed for X64. See [upstream verified configurations](https://docs.sel4.systems/projects/sel4/verified-configurations.html) and [proofs](https://sel4.systems/Verification/proofs). The original proofs are tied to specific C semantics, configurations and assumptions; an LLMLang port does not inherit them by source substitution.
 
 ## Proposed decision
 
@@ -45,4 +45,4 @@ Retain a scoped kernel-inspired RV64 pilot for early feasibility; do not conflat
 
 ## Completion
 
-Use the open X64-M0–M7 criteria and SEL4-X64-B01–B12 benchmark families in the [RT-38 research roadmap](../../research/runtime-and-systems/RT-38/RT-38-SEL4-X64-END-TO-END.md). Each phase requires independent checks, exact configuration, positive/negative evidence, reviewed proof scope and remaining TCB. No phase is completed by this ADR. Keep proof gaps open if a candidate cannot satisfy its gate.
+Each phase requires independent checks, exact configuration, positive/negative evidence, reviewed proof scope and remaining TCB. No phase is completed by this ADR. Keep proof gaps open if a candidate cannot satisfy its gate.

@@ -3,7 +3,6 @@
 - **Status** — Accepted
 - **Accepted** — 2026-11-28
 - **Date** — 2026-11-28
-- **Design sources** — [RT-18 language versioning](../../research/packages-and-ecosystem/RT-18/LANGUAGE-VERSIONING.md) · [Package Identity prototype](../../research/packages-and-ecosystem/PROTOTYPES/PACKAGE-IDENTITY-01/README.md)
 - **Scope** — Language edition coordinates and the ordered language-component registry.
 
 ## Context
@@ -150,6 +149,3 @@ Compatibility evidence format, the authority that admits it, and the initial nor
 - Check that cached and verification results track version, registry, and
   toolchain inputs independently.
 - Test migration between released versions and reject unmapped inputs.
-
-The [prototype tests](../../research/packages-and-ecosystem/PROTOTYPES/PACKAGE-IDENTITY-01/test_language_version_cache_index.py)
-exercise the registry encoding, coordinate parsing, and cache provenance.

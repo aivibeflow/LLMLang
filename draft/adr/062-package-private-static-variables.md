@@ -97,15 +97,13 @@ fn a():
 
 The compiler finds `mylocal` in the package table and checks the argument against the parameter of `b`. Updating the stored structure through this call requires the parameter passing and access permitted by the ownership and memory model. The applicable structure contracts govern the update.
 
-## Compatibility and research
+## Compatibility
 
 | Existing decision or evidence | Implication |
 | --- | --- |
 | ADR-032 and ADR-019 | `_entry` runs without an additional LLMLang runtime initialization step. Ordinary startup installs the checked value once per distinct slot in each loaded package instance, including a dependency diamond, before runtime hooks or `main`. For direct entry, reject a target image that cannot supply every checked value before transfer to `_entry`. Native exports can call public functions under their contracts while static storage retains internal linkage. |
 | ADR-026, ADR-029 and ADR-037 | Invariant and effect checks must follow the actual storage accessed. The actual initializer function owns the construction proof under the exact consumed premises. Each static declaration selects a verified call. Track its declaration revision and installation separately, even when several slots share a constructor. A slot is never a separate proof subject. A stateful function requires state-aware verification even if every mutation occurs inside the package. |
 | Proposed ADR-052, ADR-053 and ADR-054 | The ownership and memory model governs access to the stored structure. Package storage has a separate lifetime and identity from TLS and fiber-local storage. Construction establishes validity before observation. |
-
-[Scenario 43](../../research/language-design/RT-03/RESEARCH-SCENARIO-43-MODULES-IMPORTS-AND-INITIALIZATION.md) leaves LLMLang initialization policy open and explains how executable initialization creates transitive, order-sensitive dependencies. Finite pure build-time evaluation resolves the exact call graph and materializes each valid value before startup. Store-only installation avoids runtime dependencies on initializer execution order. [Scenario 68](../../research/language-design/RT-04/RESEARCH-SCENARIO-68-VALUE-CONSTRUCTION-AND-INITIALIZATION.md) compares default values with definite construction and identifies partial publication as an invalid-state risk. [RT-20](../../research/toolchain-and-collaboration/RT-20/STRUCTURE-CONTRACTS-AND-ATOMIC-COMMIT-VERIFICATION.md) motivates following dependencies across multiple structures when checking domain invariants. [RT-03](../../research/language-design/RT-03/CORE-LANGUAGE-SEMANTICS.md) identifies aliasing, effects, and race analysis as costs of shared storage. These studies motivate the proposal. Their evidence does not establish conformance of the proposed table or a general shared-state verifier.
 
 Running user initializers at startup would support resource acquisition and host-dependent configuration, at the cost of startup order, failure, cleanup, and reentrancy semantics. Explicit runtime construction through an ordinary operation remains available under its own contract. Exported variables would expose storage identity and representation as part of the public API. Package-private storage keeps those decisions within the owner.
 

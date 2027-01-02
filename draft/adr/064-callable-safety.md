@@ -4,7 +4,6 @@
 - **Accepted** — 2026-12-08
 - **Date** — 2026-12-02
 - **Revised** — 2026-12-08
-- **Design sources** — [Public interfaces and contract refinement](../../research/semantic-representation/RT-05/PUBLIC-INTERFACES-AND-CONTRACT-REFINEMENT.md) · [Scoped assumptions and trust boundaries](../../research/formal-verification/RT-36/RT-36-FORMAL-VERIFICATION-ASSUMPTIONS-AND-TRUST.md)
 - **Scope** — Contract-based safety obligations and the rules governing local unsafe operations.
 
 ## Context

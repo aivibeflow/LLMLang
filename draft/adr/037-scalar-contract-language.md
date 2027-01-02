@@ -176,7 +176,7 @@ comparison chains, checked arithmetic outcomes, and exact callee pins.
 It exercises body conformance, provider refinement, call precondition
 failures, and independent counterexample replay at commit time. The
 language reference and server guide document the authoring syntax and
-report shape. [MCP test](https://github.com/aivibeflow/LLMLang-neuroslope/blob/fa48200a20f0bf6462a2052d66670275467b5ea9/draft/build/server/tests/mcp_e2e.py) ·
+report shape. [MCP test](https://github.com/aivibeflow/LLMLang-neuroslope/blob/fa48200a20f0bf6462a2052d66670275467b5ea9/draft/build/server/tests/mcp_e2e.py)
 [Language reference](../docs/lang.md#contract-rules) · [Server guide](../docs/server.md)
 
 To validate the signature encoding, verify that function and

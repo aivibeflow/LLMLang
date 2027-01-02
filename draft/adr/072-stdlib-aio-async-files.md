@@ -11,8 +11,6 @@ partial progress. Its host calls may block the calling thread. Native
 completion APIs allow a task to yield while a transfer is pending and let
 an existing event loop collect the result. The operating systems expose
 different subsets of file operations through their completion APIs.
-[RT-10 file and network I/O study](../../research/runtime-and-systems/RT-10/RT-10-STDLIB-FILE-AND-NETWORK-IO.md)
-· [RT-10 terminal settlement experiment](../../research/runtime-and-systems/RT-10/RT-10-ASYNC-TERMINAL-SETTLEMENT-2026-11-25.md)
 
 ## Proposed decision
 
@@ -286,17 +284,17 @@ operation. None of these target profiles is enabled by this proposal
 alone.
 
 [Linux 6.12 native AIO](https://github.com/torvalds/linux/blob/v6.12/fs/aio.c)
-· [Linux AIO UAPI records](https://github.com/torvalds/linux/blob/v6.12/include/uapi/linux/aio_abi.h)
-· [Linux epoll UAPI record](https://github.com/torvalds/linux/blob/v6.12/include/uapi/linux/eventpoll.h)
-· [LLMLang Linux syscall package](../packages/syscalls/README.md)
-· [Linux AIO requests and flags](https://man7.org/linux/man-pages/man2/io_submit.2.html)
-· [Windows synchronous and asynchronous I/O](https://learn.microsoft.com/en-us/windows/win32/fileio/synchronous-and-asynchronous-i-o)
-· [Windows IOCP](https://learn.microsoft.com/en-us/windows/win32/fileio/i-o-completion-ports)
-· [Windows OVERLAPPED layout](https://learn.microsoft.com/en-us/windows/win32/api/minwinbase/ns-minwinbase-overlapped)
-· [Windows completion dequeue](https://learn.microsoft.com/en-us/windows/win32/api/ioapiset/nf-ioapiset-getqueuedcompletionstatus)
-· [Windows CancelIoEx](https://learn.microsoft.com/en-us/windows/win32/api/ioapiset/nf-ioapiset-cancelioex)
-· [Darwin SIGEV_KEVENT definition](https://github.com/apple-oss-distributions/xnu/blob/main/bsd/sys/signal.h#L166-L169)
-· [Darwin AIO queue registration](https://github.com/apple-oss-distributions/xnu/blob/main/bsd/kern/kern_aio.c#L1502-L1540)
+[Linux AIO UAPI records](https://github.com/torvalds/linux/blob/v6.12/include/uapi/linux/aio_abi.h)
+[Linux epoll UAPI record](https://github.com/torvalds/linux/blob/v6.12/include/uapi/linux/eventpoll.h)
+[LLMLang Linux syscall package](../packages/syscalls/README.md)
+[Linux AIO requests and flags](https://man7.org/linux/man-pages/man2/io_submit.2.html)
+[Windows synchronous and asynchronous I/O](https://learn.microsoft.com/en-us/windows/win32/fileio/synchronous-and-asynchronous-i-o)
+[Windows IOCP](https://learn.microsoft.com/en-us/windows/win32/fileio/i-o-completion-ports)
+[Windows OVERLAPPED layout](https://learn.microsoft.com/en-us/windows/win32/api/minwinbase/ns-minwinbase-overlapped)
+[Windows completion dequeue](https://learn.microsoft.com/en-us/windows/win32/api/ioapiset/nf-ioapiset-getqueuedcompletionstatus)
+[Windows CancelIoEx](https://learn.microsoft.com/en-us/windows/win32/api/ioapiset/nf-ioapiset-cancelioex)
+[Darwin SIGEV_KEVENT definition](https://github.com/apple-oss-distributions/xnu/blob/main/bsd/sys/signal.h#L166-L169)
+[Darwin AIO queue registration](https://github.com/apple-oss-distributions/xnu/blob/main/bsd/kern/kern_aio.c#L1502-L1540)
 
 ## Implementation and acceptance
 

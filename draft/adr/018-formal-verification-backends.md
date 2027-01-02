@@ -158,8 +158,6 @@ claim roles and polarity through lowering. Grammar support establishes
 neither source correspondence nor independent checking. Existing trust,
 migration and admission gates remain in force.
 
-[Traversal alternatives](https://github.com/aivibeflow/LLMLang/blob/7f001d6f47fc04a74c65f679d228cfac305d2e91/research/formal-verification/RT-33/FIRST-BYTE-TYPED-PROFILE-PROPOSAL.md) record the design discussion.
-
 #### Evidence and caching
 
 For validity encoded as an unsatisfiable negation, independently check the
@@ -201,8 +199,6 @@ Thereafter unsupported capability requests fail closed; no automatic
 managed-runtime fallback. Preserve pinned historical results with the
 original tool and policy identities.
 
-The research and rollout gates are in [PLAN §2.7](https://github.com/aivibeflow/LLMLang-neuroslope/blob/fa48200a20f0bf6462a2052d66670275467b5ea9/PLAN.md#27-native-verification-ir-and-certified-vcg)
-and the [native VCG research protocol](../../research/formal-verification/RT-33/NATIVE-VCG-RESEARCH.md).
 No implementation, proof or performance result is asserted by this ADR.
 
 ### Alternatives and consequences
@@ -340,7 +336,4 @@ theories, and establishes no current implementation or benchmark result.
 
 ## References
 
-- [LLMLang verification coverage and backend matrix](../../research/formal-verification/VERIFICATION-COVERAGE.ru.md)
-- [RT-07 modular proof closure comparison and replay](../../research/formal-verification/RT-07/RT-07-DAFNY-MODULAR-PROOF-CLOSURE-2026-11-25.md)
-- [RT-33 backend selection and orchestration](../../research/formal-verification/RT-33/RT-33-PROOF-BACKEND-SELECTION-AND-ORCHESTRATION.md)
 - [LL-028 backend-independent proof selection](https://github.com/aivibeflow/LLMLang-neuroslope/blob/fa48200a20f0bf6462a2052d66670275467b5ea9/PLAN.md#ll-028--define-backend-independent-proof-selection-and-evidence-orchestration)

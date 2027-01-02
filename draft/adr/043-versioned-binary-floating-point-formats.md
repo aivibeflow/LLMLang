@@ -205,7 +205,7 @@ bits. The exponent bias is 16383 and the precision is 64 bits. The
 smallest positive normal is 2⁻¹⁶³⁸², the smallest positive subnormal is
 2⁻¹⁶⁴⁴⁵, and the largest finite magnitude is (2 − 2⁻⁶³) × 2¹⁶³⁸³.
 Use the canonical x87 encodings below.
-[Intel SDM, Volume 1, x87 FPU](https://www.intel.com/content/www/us/en/developer/articles/technical/intel-sdm.html) ·
+[Intel SDM, Volume 1, x87 FPU](https://www.intel.com/content/www/us/en/developer/articles/technical/intel-sdm.html)
 [LLVM floating-point types](https://llvm.org/docs/LangRef.html#floating-point-types)
 
 | Biased exponent | Integer bit | Fraction | Interpretation |

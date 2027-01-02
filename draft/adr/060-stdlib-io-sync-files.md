@@ -12,7 +12,6 @@ documents a POSIX core and observed behavior for byte progress, EOF,
 descriptor identity, and pre-progress interruption. A typed public interface
 can carry the file owner's lifetime and the count after partial transfers.
 POSIX compatibility callers need the native return and error conventions.
-[POSIX runtime study](../../research/runtime-and-systems/RT-10/POSIX-RUNTIME-ARCHITECTURE.md#stage-1--posix-core) · [Regular-file slice](../../research/runtime-and-systems/RT-10/RT-10-POSIX-STARTUP-IO-SLICE-2026-11-25.md) · [Read continuation evidence](../../research/runtime-and-systems/RT-10/RT-10-POSIX-READ-CONTINUATION-PROOF-2026-11-25.md)
 
 ## Decision
 
@@ -78,7 +77,6 @@ including the branches translating the result to `Bytes`, `Eof`, or
 `EmptyRequest`. The proof uses the pinned Linux `read` boundary's
 successful byte-count and destination effects as assumptions. The
 condition compares destination bytes before and after the call.
-[Exact read continuation evidence](../../research/runtime-and-systems/RT-10/RT-10-POSIX-READ-CONTINUATION-PROOF-2026-11-25.md)
 
 For the exact synchronous Linux provider, ADR-059 supplies an assumed
 all-return boundary in addition to the success-only public rule. With

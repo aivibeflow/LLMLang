@@ -4,7 +4,6 @@
 - **Accepted** — 2026-11-23
 - **Date** — 2026-11-23
 - **Decision owners** — LLMLang project
-- **Related research** — [RT-19 — Toolchain Server and Semantic Development API](../../research/toolchain-and-collaboration/RT-19/RT-19-TOOLCHAIN-SERVER-AND-SEMANTIC-DEVELOPMENT-API.md)
 - **Scope** — The representation of semantic objects exchanged with agents over MCP.
 
 ## Context

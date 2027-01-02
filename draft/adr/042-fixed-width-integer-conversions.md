@@ -3,7 +3,6 @@
 - **Status** — Accepted
 - **Accepted** — 2026-11-29
 - **Date** — 2026-11-29
-- **Design source** — [Numeric literal typing and conversions](../../research/language-design/RT-03/RESEARCH-SCENARIO-73-NUMERIC-LITERAL-TYPING-AND-CONVERSIONS.md)
 - **Scope** — Implicit fixed-width integer narrowing and the proofs required at conversion sites.
 
 ## Decision

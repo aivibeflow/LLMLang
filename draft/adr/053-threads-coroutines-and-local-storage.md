@@ -190,9 +190,9 @@ stateDiagram-v2
 
 The cleanup phase may itself wait and resume when a scope or in-flight operation needs settlement. It retains its execution identity and can use the same runnable and waiting machinery without re-entering the task body. Register readiness or a pending-wake marker before releasing the running right. A wake concurrent with the park either records the pending wake or changes the waiting task to runnable. The handoff must eliminate the lost-wake window and avoid duplicate queue ownership. Event registrations carry the identity of the task and wait instance. A delayed wake from a previous wait cannot consume a later result.
 
-Cancellation is a monotonic request observed at declared checkpoints. It may wake a parked task. A cancellable wait reports cancellation to its caller, and running code can check the current task's request explicitly. `CancelCurrent` enters the compiler-supported cancellation exit for the current task without returning a domain value. It is valid in a task context, propagates only through LLMLang frames that admit that exit, and cannot cross the C boundary. A stackful task resumes and propagates that exit through its frames. Stackless cleanup consumes or drops the saved state once. A normal return can still win if cancellation was merely requested and no cancellation exit was taken. Cancellation during cleanup is recorded without discarding required cleanup. An already completed operation may have observable effects, such as a partial write. A cancellation acknowledgment for foreign work does not release borrowed memory or handles until the matching invocation has settled. A task with no checkpoints can delay cancellation indefinitely. [Cancellation and raw read](../../research/runtime-and-systems/RT-10/RT-10-LIBC-SYSCALL-CANCELLATION-2026-11-25.md) · [Invocation-specific settlement](../../research/runtime-and-systems/RT-10/RESEARCH-SCENARIO-129-CANCELLATION-AND-INVOCATION-EVIDENCE.md)
+Cancellation is a monotonic request observed at declared checkpoints. It may wake a parked task. A cancellable wait reports cancellation to its caller, and running code can check the current task's request explicitly. `CancelCurrent` enters the compiler-supported cancellation exit for the current task without returning a domain value. It is valid in a task context, propagates only through LLMLang frames that admit that exit, and cannot cross the C boundary. A stackful task resumes and propagates that exit through its frames. Stackless cleanup consumes or drops the saved state once. A normal return can still win if cancellation was merely requested and no cancellation exit was taken. Cancellation during cleanup is recorded without discarding required cleanup. An already completed operation may have observable effects, such as a partial write. A cancellation acknowledgment for foreign work does not release borrowed memory or handles until the matching invocation has settled. A task with no checkpoints can delay cancellation indefinitely.
 
-There is no language-wide fairness or latency guarantee. A serialized executor runs at most one execution interval at a time. Other tasks may run as soon as the current task suspends. A lock or permit can protect a larger region under its own lifetime rules. A library can publish a scheduling bound with its eligibility and progress assumptions. [RT-10 scheduler fairness](../../research/runtime-and-systems/RT-10/RESEARCH-SCENARIO-94-SCHEDULER-FAIRNESS-AND-LIVENESS.md)
+There is no language-wide fairness or latency guarantee. A serialized executor runs at most one execution interval at a time. Other tasks may run as soon as the current task suspends. A lock or permit can protect a larger region under its own lifetime rules. A library can publish a scheduling bound with its eligibility and progress assumptions.
 
 ### Execution attribution boundaries
 
@@ -214,10 +214,7 @@ and back with the result. The worker retains its own execution context.
 A cancellation request or acknowledgment is distinct from the matching
 terminal disposition of the invocation. Keep the association until that
 disposition is recorded. This is runtime metadata shared by both
-continuation backends. Resource metrics, quotas, limit enforcement, and
-public policy APIs are separate design work. [Task-switch
-accounting](../../research/runtime-and-systems/RT-26/RT-26-TASK-SWITCH-ACCOUNTING-2026-11-25.md) ·
-[Cancellation accounting](../../research/runtime-and-systems/RT-26/RT-26-CANCELLATION-ACCOUNTING.md)
+continuation backends.
 
 ### Placement and migration
 
@@ -651,8 +648,8 @@ Preserving live scalar/vector registers, stack, TLS/FLS, signal
 nesting and native ABI constraints is a separate target acceptance
 gate, not part of the initial implementation.
 
-[Linux `pthread_kill`](https://man7.org/linux/man-pages/man3/pthread_kill.3.html) ·
-[Linux scheduling policies](https://man7.org/linux/man-pages/man7/sched.7.html) ·
+[Linux `pthread_kill`](https://man7.org/linux/man-pages/man3/pthread_kill.3.html)
+[Linux scheduling policies](https://man7.org/linux/man-pages/man7/sched.7.html)
 [Go signal preemption precedent](https://go.dev/src/runtime/signal_unix.go)
 
 ### Integration and acceptance

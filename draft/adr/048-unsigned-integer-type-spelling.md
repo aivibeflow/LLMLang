@@ -3,7 +3,6 @@
 - **Status** — Accepted
 - **Accepted** — 2026-11-30
 - **Date** — 2026-11-30
-- **Design source** — [Numeric literal typing and conversions](../../research/language-design/RT-03/RESEARCH-SCENARIO-73-NUMERIC-LITERAL-TYPING-AND-CONVERSIONS.md)
 - **Scope** — Canonical spelling and interpretation of fixed-width unsigned integer type names.
 
 ## Decision

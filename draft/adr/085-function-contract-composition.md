@@ -14,10 +14,7 @@ and pinned calls without a single reusable identity for that combination.
 Copying rules would also lose their origin and could accidentally require
 alignment for every read.
 
-[RT-04 joint conformance](../../research/language-design/RT-04/RT-04-JOINT-CONTRACT-CONFORMANCE-2026-11-25.md)
-establishes the conjunction rule for total deterministic providers over
-shared input and observation domains. Extending it to the language's
-effects and proving disjunction support remain verification work.
+The conjunction rule covers total deterministic providers over shared input and observation domains. Verification of effects and disjunction remains open.
 
 ## Proposed decision
 

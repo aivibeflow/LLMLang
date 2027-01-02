@@ -3,7 +3,6 @@
 - **Status** — Accepted
 - **Accepted** — 2026-12-10
 - **Date** — 2026-12-10
-- **Research** — [RT-13 target capability analysis](../../research/compiler-and-translation/RT-13/TRANSLATION-AND-TARGET-BACKENDS.md#33-analyze-target-capabilities), [RT-37 freestanding firmware](../../research/runtime-and-systems/RT-37/README.md), [RT-38 kernels](../../research/runtime-and-systems/RT-38/README.md)
 - **Scope** — Language capability flags, feature inference, and admission of feature-constrained build profiles.
 
 ## Context
@@ -333,8 +332,6 @@ authorize emission. Admission requires independent evidence for each
 member on the same resolved source, including reachable cleanup. The
 minimum remains `lang.type.i64` and `lang.type.u64`. Discovery alone
 cannot qualify automatic cleanup.
-
-[Discovery proposal](https://github.com/aivibeflow/LLMLang/blob/821b580ae0b04936d198bfbc6d144c67baf31a27/tools/bootstrap/source-profile-discovery-proposal.md) records the design discussion.
 
 ## Alternatives and consequences
 

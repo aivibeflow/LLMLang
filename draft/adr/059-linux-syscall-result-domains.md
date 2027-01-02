@@ -3,7 +3,6 @@
 - **Status** — Accepted
 - **Accepted** — 2026-11-30
 - **Date** — 2026-11-30
-- **Design source** — [RT-10 evidence ladder and I/O modeling](../../research/runtime-and-systems/RT-10/POSIX-RUNTIME-ARCHITECTURE.md)
 - **Scope** — The Linux syscall catalog, exact native correspondence, and recorded kernel result domains.
 
 ## Decision
@@ -31,8 +30,7 @@ Provider evidence establishes only the recorded syscall boundary. The verified o
 ### Conditional dispatch for 0006
 
 On 2026-12-26 at 21:39:27 MSK the owner accepted both contracts in
-the [two-call proposal](https://github.com/aivibeflow/LLMLang/blob/84b80f0f8c84d7cab75d5b187603e6373fe2abd7/draft/reports/implementation-074-pipe-dispatch-proposal.md)
-at `50287e7c7f510463bf389ef54a38ee76935686b3`. The following facts are
+the implementation at `50287e7c7f510463bf389ef54a38ee76935686b3`. The following facts are
 **ASSUMED** only for enabled native Linux v6.12
 `adc218676eef25575469234709c2d87185ca223a` x86-64 LP64 operations.
 Require the exact native ABI and ordinary dispatch without interposition.
@@ -102,7 +100,7 @@ The exact union
 supports one catalog containing all six. The 358-entry re-keyed catalog
 has no approval. Provider correspondence, caller obligations and
 publication still require their own checks. The dedicated adapter remains
-a comparison representation. [Exact review packet](https://github.com/aivibeflow/LLMLang/blob/84b80f0f8c84d7cab75d5b187603e6373fe2abd7/draft/reports/implementation-073-075-linux-transfer-review.md)
+a comparison representation.
 
 On December 26 at 08:57 MSK the owner approved the five comparison
 entries in catalog
@@ -148,9 +146,7 @@ success conversion. On error they store the negated raw word as I32
 and return −1. On success they return the exact I32 value and leave
 errno unchanged. This conclusion depends on the wrapper and storage
 assumptions and exclusive access to an unchanged current slot selection
-with no interfering writer. The [original review](https://github.com/aivibeflow/LLMLang/blob/84b80f0f8c84d7cab75d5b187603e6373fe2abd7/draft/reports/implementation-080-scalar-review.md)
-records the pre-approval state. The [focused publication checks](https://github.com/aivibeflow/LLMLang/blob/84b80f0f8c84d7cab75d5b187603e6373fe2abd7/draft/reports/implementation-080-scalar-publication.md)
-cover the exact bindings and obligations.
+with no interfering writer.
 
 ### Registry
 

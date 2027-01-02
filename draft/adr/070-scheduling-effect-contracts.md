@@ -2,7 +2,6 @@
 
 - **Status** — Accepted
 - **Accepted** — 2026-12-08
-- **Design sources** — [Scheduler fairness and liveness](../../research/runtime-and-systems/RT-10/RESEARCH-SCENARIO-94-SCHEDULER-FAIRNESS-AND-LIVENESS.md)
 - **Scope** — Scheduling-effect bounds, their contract notation, and transitive checking.
 
 ## Context

@@ -4,7 +4,6 @@
 - **Accepted** — 2026-11-20
 - **Date** — 2026-11-20
 - **Decision owners** — LLMLang project
-- **Related research** — [RT-20 contract identity and compatibility](../../research/toolchain-and-collaboration/RT-20/RT-20-CONTRACT-IDENTITY-AND-COMPATIBILITY.md), [Scenarios 109–111](../../research/README.md#core-semantic-and-type-research), [Scenario 134](../../research/packages-and-ecosystem/RT-18/RESEARCH-SCENARIO-134-WIRE-SCHEMA-EVOLUTION-INTEROPERABILITY.md)
 - **Scope** — Component immutability and toolchain compatibility across component versions.
 
 ## Context
@@ -22,7 +21,3 @@ A build needs a stable set of published components and a defined point at which 
 ## Reconsideration trigger
 
 Reopen this decision only if LLMLang adopts independently built component exchange, cross-toolchain-version linking, dynamic component loading, external RPC, persisted serialized messages that outlive a build, or a separately versioned binary/plugin ABI.
-
-## Related research (not an amendment to the decision)
-
-The [public interfaces proposal](../../research/semantic-representation/RT-05/PUBLIC-INTERFACES-AND-CONTRACT-REFINEMENT.md) investigates stable names resolving to immutable operation revisions and separate verified provider bindings. It is consistent with immutable published components and does not adopt cross-toolchain ABI/wire compatibility or runtime negotiation. Behavioral refinement remains a separate open question; the accepted decision above is unchanged.

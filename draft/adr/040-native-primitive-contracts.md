@@ -4,7 +4,6 @@
 - **Accepted** — 2026-11-29
 - **Date** — 2026-11-29
 - **Amended** — 2026-12-14 (runtime v3 inputs and typed provider encoding)
-- **Design sources** — [RT-10 runtime architecture](../../research/runtime-and-systems/RT-10/POSIX-RUNTIME-ARCHITECTURE.md) · [RT-36 trust boundaries](../../research/formal-verification/RT-36/RT-36-FORMAL-VERIFICATION-ASSUMPTIONS-AND-TRUST.md)
 - **Scope** — Native primitive contract registration and trust in an exact provider.
 
 ## Context

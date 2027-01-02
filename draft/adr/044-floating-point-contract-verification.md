@@ -3,7 +3,6 @@
 - **Status** — Accepted
 - **Accepted** — 2026-11-29
 - **Date** — 2026-11-29
-- **Design sources** — [RT-03 floating-point reproducibility](../../research/language-design/RT-03/RESEARCH-SCENARIO-78-FLOATING-POINT-REPRODUCIBILITY-AND-IEEE-EDGES.md) · [RT-07 formal verification](../../research/formal-verification/RT-07/LLMLang-FORMAL-VERIFICATION.md)
 - **Scope** — Floating-point predicates, conformance and refinement checks, and their proof evidence.
 
 ## Context
