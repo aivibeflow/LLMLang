@@ -121,3 +121,27 @@ fn function_contracts_are_authored_the_same_way_on_linux_and_macos() {
     assert!(authored["identities"]["macos"].is_string());
     assert_ne!(authored["identities"]["linux"], authored["identities"]["macos"]);
 }
+
+#[test]
+fn foreign_functions_are_declared_by_package_imports() {
+    let directory = tempfile::tempdir().unwrap();
+    let mut server = Server::open(&directory.path().join("memory")).unwrap();
+    let workspace = server.call("create_package", json!({"name": "external_math"})).unwrap();
+    let workspace_id = &workspace["workspace_id"];
+    let authored = server.call("apply_change_set", json!({
+        "workspace_id": workspace_id,
+        "expected_revision": 0,
+        "idempotency_key": "declare-foreign-symbol",
+        "operations": [
+            {"op": "put_import", "library": "math_provider", "type": "static_library_only"},
+            {"op": "put_contract", "id": "plain", "rules": []},
+            {"op": "put_function", "id": "vendor_call", "signature": "(number: I32) -> I32",
+             "arch": "x86_64", "os": "linux",
+             "canonical_body": {"foreign": {"library": "math_provider", "type": "static_library_only",
+                                           "symbol": "increment_number", "callingConvention": "C"}},
+             "provided_contract": {"local": "plain"}}
+        ]
+    })).unwrap();
+    assert_eq!(authored["revision"], 1);
+    assert!(authored["identities"]["vendor_call"].is_string());
+}

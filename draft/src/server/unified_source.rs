@@ -1699,7 +1699,7 @@ mod tests {
             ).unwrap();
             let body = format!("{{ let i: USize = 0; if i >= slice::len({bytes}) {{ return false; }} {bytes}[i] == {needle} }}");
             let pin = crate::changes::put_unified_function(
-                "sample", &mut package, &signature, &json!(body), None,
+                "sample", &mut package, &signature, &json!(body),
                 empty_length_contract(), crate::native::LINUX_X86_64,
             ).unwrap();
             let row = &package.tables["functions"][&pin];

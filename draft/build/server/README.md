@@ -50,6 +50,11 @@ creating a state directory or database.
 - Build a published package by name and target with `build_package`. The
   result provides the resolved inputs for an optional exact replay.
 
+New functions pass through the typed scalar, floating-point, or async
+projector, or declare a foreign symbol through an explicit import. The
+projectors select types and resolve references from the package. Function
+bodies outside those supported forms produce an authoring error.
+
 Publication and import identities are taken from verified input data.
 Select scalar verification executables through `BOOGIE` and `Z3` or
 `PATH`. The backend fingerprints the actual tools. Native compilation uses

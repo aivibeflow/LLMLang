@@ -52,7 +52,7 @@ fn reprint(
         put_unified_foreign_declaration(package, &signature, declaration, provided, scope)
     } else {
         put_unified_function(
-            &program.name, package, &signature, &trial, server.map(|s| (s, program)), provided, scope,
+            &program.name, package, &signature, &trial, provided, scope,
         )
     }
 }

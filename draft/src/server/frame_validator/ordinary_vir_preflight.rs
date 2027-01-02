@@ -162,7 +162,7 @@ mod tests {
         assert!(author("packet", &package, &declaration, source, empty_length_contract(), TARGET).is_err());
         let renamed = source.replace("input", "packet_bytes").replace("callee_arity", "argument_count");
         let id = crate::changes::put_unified_function(
-            "packet", &mut package, &declaration, &json!(renamed), None, empty_length_contract(), TARGET,
+            "packet", &mut package, &declaration, &json!(renamed), empty_length_contract(), TARGET,
         ).unwrap();
         let row = &package.tables["functions"][&id];
         assert_eq!(row["canonical_body"], prior["canonical_body"]);

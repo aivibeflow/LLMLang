@@ -22,7 +22,6 @@ pub(super) fn ordinary_reference_ir(package: &Package, row: &Value) -> Result<se
     })).collect::<Vec<_>>()))
 }
 
-pub(super) use ordinary_vir_preflight::author as author_ordinary;
 use super::{
     changes, frame_layout, native, obligations::ResolvedCall, unified_source, validation, Package,
     Result,

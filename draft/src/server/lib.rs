@@ -118,7 +118,6 @@ mod unified_computation;
 mod word_verification;
 mod unified_float;
 mod unified_simd;
-mod application_frames;
 mod bounded_transfer;
 mod dependent_buffer_source;
 mod dependent_syscall;
@@ -1011,14 +1010,6 @@ impl Server {
                 },
                 Some((self, current)),
             )
-        }).map_err(|error| {
-            let error = memory_read::file_frame::with_selection(self, current, error);
-            let error = application_frames::with_layout(self, current, &args.operations, error);
-            let error = bounded_transfer::with_providers(self, current, &args.operations, error);
-            let error = dependent_buffer_source::with_provider_selection(self, current, error);
-            let error = native_resource::stdio_shape::with_acquisition_selection(self, current, error);
-            let error = native_resource::stdio_shape::with_close_selection(self, current, error);
-            startup_frame::with_io_selection(self, current, error)
         })?;
         if package.tables["verification_runs"].is_empty() {
             if let Some(previous) = verification_runs::PreviousCertificates::capture(self, current)? {
@@ -1027,9 +1018,6 @@ impl Server {
         }
         workspace.program.manifest = package.manifest;
         workspace.program.tables = package.tables;
-        if memory_read::entry::transient(&workspace.program) {
-            return Err(memory_read::entry::gate(self, &workspace.program, &args.operations));
-        }
         run_timing::measure("mcp-stage", "apply_change_set/validate edited program", || {
             self.validate_edit(&mut workspace.program)?;
             self.check_live_inputs(&workspace.program)

@@ -16,7 +16,6 @@ fn compile(body: impl FnOnce(&str) -> String) -> Result<(Package, String, String
             package,
             &signature,
             source,
-            None,
             &contract,
             (&arch, &os),
         )
@@ -132,7 +131,6 @@ fn shared_callee_body_is_visited_once_and_requires_its_own_callee() -> Result<()
         &mut package,
         &signature,
         &source,
-        None,
         &contract,
         ("x86_64", "linux"),
     )?;

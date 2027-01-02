@@ -20,7 +20,6 @@ mod dispatch_calls;
 mod receive_proof;
 mod renderer_safety_comparison;
 mod renderer_source;
-pub(super) use renderer_source::author_reserved;
 mod renderer_successful_length;
 pub(super) mod reserved_output;
 pub(super) mod ordinary_output;
