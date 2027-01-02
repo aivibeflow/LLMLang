@@ -2,15 +2,13 @@
 
 use super::{native, native_record, validation, Package, Result};
 use llmlang_spg::{
-    canonical_ast::PackageCall,
     constant::Declaration as Constant,
     structure::{
         receiver_type, CopyPolicy, Declaration, MemberType, ReceiverMode, ResourceProfile,
     },
-    unified_imports::same_qualified_path, CImportEffect,
 };
 use serde_json::Value;
-use syn::{visit_mut::VisitMut, Expr, ExprCall, ExprStruct, Lit, Pat, Stmt};
+use syn::{Expr, ExprCall, ExprStruct, Lit, Pat, Stmt};
 
 pub(super) mod affine;
 pub(super) mod stdio_shape;
@@ -96,18 +94,6 @@ pub(super) enum Operation {
 }
 
 impl Operation {
-    /// Check a direct resource operation before replaying its ownership actions.
-    fn validate_direct(self, call: &ExprCall) -> Result<()> {
-        if !matches!(call.func.as_ref(), Expr::Path(path) if path.qself.is_none()
-            && path.path.leading_colon.is_none()
-            && path.path.segments.iter().all(|part| part.arguments.is_empty())
-            && crate::builtin::resource_intrinsic(&native::call_spelling(&path.path)) == Some(self))
-        {
-            return Err(validation("expected a direct resource operation"));
-        }
-        self.validate(call)
-    }
-
     pub fn validate(self, call: &ExprCall) -> Result<()> {
         let expected = if self == Self::Get { 1 } else { 2 };
         if call.args.len() != expected {
@@ -186,55 +172,6 @@ impl Operation {
         }
         Some((call, native::call_spelling(&path.path)))
     }
-}
-
-/// Identify one retained foreign call by its source path and declared effect.
-/// This does not establish external conformance to that declaration.
-fn direct_reference<'a>(
-    package: &Package, calls: &'a [PackageCall], name: &str, effect: Option<CImportEffect>,
-) -> Result<&'a PackageCall> {
-    let invalid = || validation("expected one resource boundary with the declared effect");
-    let mut matched = None;
-    for call in calls {
-        if same_qualified_path(name, &call.qualified_interface).map_err(validation)?
-            && matched.replace(call).is_some()
-        {
-            return Err(invalid());
-        }
-    }
-    let call = matched.ok_or_else(invalid)?;
-    if package.foreign_effect(&call.required_contract_hash).map_err(validation)? != effect {
-        return Err(invalid());
-    }
-    Ok(call)
-}
-
-/// Count syntactic mentions, including shadowing, in a closed source projection.
-fn owner_uses(statement: &mut Stmt, names: &[&str]) -> Result<usize> {
-    struct Uses<'a> {
-        names: &'a [&'a str],
-        count: usize,
-        opaque: bool,
-    }
-    impl VisitMut for Uses<'_> {
-        fn visit_expr_path_mut(&mut self, value: &mut syn::ExprPath) {
-            self.count += usize::from(value.qself.is_none()
-                && self.names.iter().any(|name| value.path.is_ident(*name)));
-        }
-        fn visit_pat_ident_mut(&mut self, value: &mut syn::PatIdent) {
-            self.count += usize::from(self.names.iter().any(|name| value.ident == *name));
-            syn::visit_mut::visit_pat_ident_mut(self, value);
-        }
-        fn visit_macro_mut(&mut self, _: &mut syn::Macro) {
-            self.opaque = true;
-        }
-    }
-    let mut uses = Uses { names, count: 0, opaque: false };
-    uses.visit_stmt_mut(statement);
-    if uses.opaque {
-        return Err(validation("opaque resource owner use"));
-    }
-    Ok(uses.count)
 }
 
 /// Syntactic inputs for selecting the cleanup of one freshly acquired owner.

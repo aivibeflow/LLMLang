@@ -1,18 +1,10 @@
-//! Canonical Linux File release and the Darwin release source block.
+//! Canonical Linux File release.
 
 use crate::canonical_ast::scoped_syscall::DescriptorUse;
 use super::{PackageCall, AST_ENCODING_VERSION};
 use crate::{invalid, Result};
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
-use syn::{parse_quote, Block};
-
-pub(super) fn darwin_block(provider: &syn::Path) -> Block {
-    let expected: Block = parse_quote!({
-        let _ = resource::release(self, |fd| unsafe { #provider::close(fd) });
-    });
-    expected
-}
 
 /// The exact record slot and retained close prototype of a File cleanup.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]

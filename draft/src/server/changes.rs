@@ -11,7 +11,6 @@ pub(crate) use function_case_input::literal as case_literal;
 pub(super) use function_case_input::{
     check_bound_cases, check_use as check_case_use, sum_case, validate_function_cases, validate_sum_cases,
 };
-mod darwin_file;
 pub(super) mod application_abi;
 
 use crate::{native, native_record, scalar_source, ServerError};
@@ -2307,9 +2306,6 @@ pub(super) fn put_unified_function(
         }
         return put_scalar_function(owner, package, parsed, source, provided, (arch, os));
     }
-    if (arch, os) == ("aarch64", "macos") {
-        darwin_file::check(owner, package, parsed, source, provided, providers)?;
-    }
     if let Some(body) = checked_callback::project(package, owner, &parsed.typed, source)? {
         let named = llmlang_spg::named_function_text::NamedFunctionText::from_checked_forward(source, parsed, &body)
             .map_err(crate::validation)?;
@@ -2526,13 +2522,10 @@ pub(super) fn put_unified_function(
             package, parsed, llmlang_spg::canonical_ast::vector_extend_body(), provided, (arch, os), Some(text),
         );
     }
-    if dispatch.calls.contains("resource::release")
+    if (arch, os) == native::LINUX_X86_64 && dispatch.calls.contains("resource::release")
         && llmlang_spg::named_function_text::file_close_signature(parsed)
         && owns_descriptor(package, owner, &parsed.typed["parameters"][0]["type"])?
     {
-        if (arch, os) != native::LINUX_X86_64 {
-            return Err(invalid("explicit File close requires Linux x86-64 scope"));
-        }
         let reference = source_descriptor_call(package, owner, source, super::syscall_contracts::DescriptorUse::RELEASE)?;
         let (pin, _) =
             llmlang_spg::structure::receiver_type(&parsed.typed["parameters"][0]["type"])
@@ -2840,8 +2833,9 @@ pub(super) fn put_unified_function(
     if parsed.typed["result"]["result"].is_array() {
         use llmlang_spg::canonical_ast::memory_read as stream;
         let memory = stream::receiver(&parsed.typed).and_then(|pin| stream::record(package, pin).ok());
-        if (memory.is_some() && stream::reader_signature(&parsed.typed))
-            || (names.contains("while") && stream::loop_signature(&parsed.typed))
+        if (arch, os) == native::LINUX_X86_64
+            && ((memory.is_some() && stream::reader_signature(&parsed.typed))
+                || (names.contains("while") && stream::loop_signature(&parsed.typed)))
         {
             let receiver = &parsed.typed["parameters"][0]["type"];
             let local = if let Some(declaration) = memory {
@@ -2849,7 +2843,7 @@ pub(super) fn put_unified_function(
             } else {
                 owns_descriptor(package, owner, receiver)?
             };
-            if (arch, os) != native::LINUX_X86_64 || !local {
+            if !local {
                 return Err(crate::validation(
                     "exact read requires its scoped record owner",
                 ));
@@ -2860,11 +2854,8 @@ pub(super) fn put_unified_function(
         }
         if let Some((receiver, _)) =
             llmlang_spg::canonical_ast::file_write_all::prototype(&parsed.typed)
-                .filter(|_| names.contains("while"))
+                .filter(|_| (arch, os) == native::LINUX_X86_64 && names.contains("while"))
         {
-            if (arch, os) != native::LINUX_X86_64 {
-                return Err(invalid("named File write_all requires Linux x86-64 scope"));
-            }
             check_intrinsic_path(package, native::SLICE_LEN)?;
             let target = llmlang_spg::canonical_ast::file_write_all::writer_target(source)
                 .map_err(crate::validation)?;
@@ -2881,9 +2872,6 @@ pub(super) fn put_unified_function(
                 == Some(llmlang_spg::canonical_ast::file_transfer::Mode::Write)
             && owns_descriptor(package, owner, &parsed.typed["parameters"][0]["type"])?
         {
-            if (arch, os) != native::LINUX_X86_64 {
-                return Err(invalid("named Linux File write requires Linux x86-64 scope"));
-            }
             check_intrinsic_path(package, native::SLICE_LEN)?;
             let reference = source_descriptor_call(
                 package, owner, source, llmlang_spg::canonical_ast::file_transfer::Mode::Write.descriptor_use(),
@@ -2892,7 +2880,8 @@ pub(super) fn put_unified_function(
                 .map_err(crate::validation)?;
             return stage_unified_function(package, parsed, body, provided, (arch, os), Some(named));
         }
-        if llmlang_spg::canonical_ast::file_open_active::matches_signature(&parsed.typed)
+        if (arch, os) == native::LINUX_X86_64
+            && llmlang_spg::canonical_ast::file_open_active::matches_signature(&parsed.typed)
             .map_err(crate::validation)?
             && owns_descriptor(package, owner, &parsed.typed["result"]["result"][0])?
         {
@@ -2909,7 +2898,8 @@ pub(super) fn put_unified_function(
             ).map_err(crate::validation)?;
             return stage_unified_function(package, parsed, body, provided, (arch, os), Some(named));
         }
-        if llmlang_spg::canonical_ast::file_seek_active::matches_signature(&parsed.typed)
+        if (arch, os) == native::LINUX_X86_64
+            && llmlang_spg::canonical_ast::file_seek_active::matches_signature(&parsed.typed)
             && owns_descriptor(package, owner, &parsed.typed["parameters"][0]["type"])?
         {
             if let Some(path) = super::file_seek_native::authoring::candidate(source)? {
@@ -2951,11 +2941,8 @@ pub(super) fn put_unified_function(
             rule["contract_hash"] == provided && rule["kind"] == "ensures"
                 && rule["predicate"].as_str().and_then(llmlang_spg::canonical_ast::file_transfer::prefix_operand).is_some()
         });
-        if claims_read_prefix {
+        if (arch, os) == native::LINUX_X86_64 && claims_read_prefix {
             super::read_prefix::file_rule(package, provided, &parsed.typed)?;
-            if (arch, os) != native::LINUX_X86_64 {
-                return Err(invalid("named Linux read Result requires Linux x86-64 scope"));
-            }
             check_intrinsic_path(package, native::SLICE_LEN)?;
             match super::read_prefix::check_linux_source(package, &parsed.typed, source) {
                 Some(super::read_prefix::Proof::Proved) => {}
@@ -3542,13 +3529,9 @@ fn stage_unified_function_in(
     named_text: Option<llmlang_spg::named_function_text::NamedFunctionText>,
     selected: Option<&llmlang_spg::hosted_vector::SelectedDispatch>,
 ) -> Result<String> {
-    // A recognized behavioral hash permits a projection, never a missing
-    // or inconsistent rule preimage in the workspace.
-    if provided != llmlang_spg::canonical_ast::empty_length_contract()
-        && llmlang_spg::canonical_ast::byte_program::refusal::direct(provided)
-    {
-        check_exact_function_contract(package, provided)?;
-    }
+    // A projection is not proof. Every staged implementation must name a
+    // complete function contract from its own package, regardless of target.
+    check_exact_function_contract(package, provided)?;
     let signature_hash = package
         .stage_function_signature(&parsed.typed)
         .map_err(|error| invalid(error.to_string()))?;

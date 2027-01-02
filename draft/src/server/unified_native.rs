@@ -172,27 +172,6 @@ pub(super) struct DeclarationAbi {
 }
 
 impl DeclarationAbi {
-    /// Validate the signature and effect rules for a linkage fixed by the
-    /// macOS slot. A preference may still resolve either way at build time.
-    /// This checks no artifact and grants no external premise.
-    pub(super) fn check_fixed_macos_signature(
-        &self, package: &Package, row: &Value,
-    ) -> Result<Option<llmlang_spg::CImportEffect>> {
-        if (self.contract.arch, self.contract.os) != native::MACOS_AARCH64 {
-            return Err(validation("expected a macOS AArch64 declaration"));
-        }
-        let linkage = match self.slot.kind {
-            ImportType::StaticLibraryOnly => CImportLinkage::StaticArchive,
-            ImportType::SharedLibraryOnly => CImportLinkage::SystemLibrary,
-            ImportType::StaticLibraryFirst | ImportType::SharedLibraryFirst => return Ok(None),
-            ImportType::NativePackage => return Err(validation("expected a native library slot")),
-        };
-        let signature = package.function_signature(row).map_err(validation)?;
-        let import = self.import(package, native::MACOS_AARCH64, linkage)?;
-        import.check_signature(&signature).map_err(validation)?;
-        Ok(import.effect)
-    }
-
     /// Apply the emitted C import rules without identifying a native artifact.
     fn import(
         &self, package: &Package, target: native::Target<'_>, linkage: CImportLinkage,
@@ -1186,12 +1165,17 @@ mod tests {
         // the archive magic — so the rule consumption runs to the emitted
         // import without a macOS SDK.
         let mut abi = declaration_abi(&package, &row, native::MACOS_AARCH64, None).unwrap();
-        assert_eq!(abi.check_fixed_macos_signature(&package, &row).unwrap(), None);
+        let signature = package.function_signature(&row).unwrap();
+        let static_import = |abi: &DeclarationAbi| {
+            abi.import(&package, native::MACOS_AARCH64, CImportLinkage::StaticArchive)
+                .unwrap()
+        };
+        static_import(&abi).check_signature(&signature).unwrap();
         // A staged acquisition requires AbiResult. The System prototype
         // returning I32 cannot gain that effect on a static import.
         abi.effect = Some(llmlang_spg::CImportEffect::AcquireDescriptor);
-        let error = abi.check_fixed_macos_signature(&package, &row).unwrap_err();
-        assert!(error.message.contains("signature does not match the declared effect"));
+        let error = static_import(&abi).check_signature(&signature).unwrap_err();
+        assert!(error.to_string().contains("signature does not match the declared effect"));
         let directory = state.path().join("native-libraries/macos-aarch64");
         fs::create_dir_all(&directory).unwrap();
         fs::write(directory.join("libsupport.a"), b"!<arch>\n0000000").unwrap();

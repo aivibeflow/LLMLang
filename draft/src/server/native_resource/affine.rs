@@ -5,7 +5,6 @@
 
 mod acquisition;
 pub(crate) use acquisition::{check_acquisition_exits, AcquisitionAction};
-pub(crate) use acquisition::check_direct_acquisition;
 pub(crate) mod application_descriptor;
 pub(crate) mod checked_release;
 pub(crate) mod cleanup_exit;

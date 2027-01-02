@@ -1,4 +1,4 @@
-//! Complete source forms for the two File seek backends.
+//! Source form for Linux File seek.
 use super::lexical;
 use crate::{invalid, Result};
 use quote::format_ident;
@@ -42,37 +42,4 @@ pub(super) fn linux_text(source: &str, signature: &Value, call: &super::PackageC
     };
     lexical::matched_parameters(&actual, expected, signature, &["file", "from"])
         .ok_or_else(|| invalid("named File seek body differs"))
-}
-
-pub(super) fn darwin_block(provider: &syn::Path, origin: &str, error: &str) -> Block {
-    let from = format_ident!("Constant_{origin}");
-    let error = format_ident!("Constant_{error}");
-    let expected: Block = parse_quote! {
-        {
-            let (offset, origin) = match from {
-                #from::Start(offset) => {
-                    if offset > 9223372036854775807u64 {
-                        return Err(#error::InvalidInput);
-                    }
-                    (offset as I64, 0i32)
-                },
-                #from::Current(offset) => (offset, 1i32),
-                #from::End(offset) => (offset, 2i32),
-            };
-            let position = unsafe { #provider::lseek(resource::get(file), offset, origin) } as I64;
-            if position < 0i64 {
-                return Err(match unsafe { *#provider::errno_location() } as I64 {
-                    22i64 | 84i64 => #error::InvalidInput,
-                    29i64 => #error::Unsupported,
-                    1i64 | 13i64 | 30i64 => #error::PermissionDenied,
-                    4i64 => #error::Interrupted,
-                    28i64 | 69i64 => #error::StorageFull,
-                    45i64 | 78i64 | 102i64 => #error::Unsupported,
-                    _ => #error::Other,
-                });
-            }
-            Ok(position as U64)
-        }
-    };
-    expected
 }

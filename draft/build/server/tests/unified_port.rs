@@ -94,3 +94,30 @@ fn package_names_require_printable_ascii() {
         assert!(error.message.contains("printable ASCII"), "{tool}: {error}");
     }
 }
+
+#[test]
+fn function_contracts_are_authored_the_same_way_on_linux_and_macos() {
+    let directory = tempfile::tempdir().unwrap();
+    let mut server = Server::open(&directory.path().join("memory")).unwrap();
+    let workspace = server.call("create_package", json!({"name": "contract_targets"})).unwrap();
+    let workspace_id = &workspace["workspace_id"];
+    let authored = server.call("apply_change_set", json!({
+        "workspace_id": workspace_id,
+        "expected_revision": 0,
+        "idempotency_key": "both-targets",
+        "operations": [
+            {"op": "put_contract", "id": "seven",
+             "rules": [{"kind": "ensures", "predicate": "result == 7"}]},
+            {"op": "put_function", "id": "linux", "signature": "() -> I32",
+             "arch": "x86_64", "os": "linux",
+             "canonical_body": "{ return 7i32; }", "provided_contract": {"local": "seven"}},
+            {"op": "put_function", "id": "macos", "signature": "() -> I32",
+             "arch": "aarch64", "os": "macos",
+             "canonical_body": "{ return 7i32; }", "provided_contract": {"local": "seven"}}
+        ]
+    })).unwrap();
+    assert_eq!(authored["revision"], 1);
+    assert!(authored["identities"]["linux"].is_string());
+    assert!(authored["identities"]["macos"].is_string());
+    assert_ne!(authored["identities"]["linux"], authored["identities"]["macos"]);
+}
