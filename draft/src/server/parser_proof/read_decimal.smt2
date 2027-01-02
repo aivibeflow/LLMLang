@@ -1,0 +1,30 @@
+; Induction over any consumed prefix: value = its base-10 fold, seeded
+; with zero. Only the continuing branch starts another iteration.
+(declare-const value Int)
+(declare-const byte Int)
+(declare-const first Int)
+(declare-const at Int)
+(declare-const suffix Int)
+(declare-const slots Int)
+(declare-const leading-zero Bool)
+(assert (and (<= 0 value 2147483647) (<= 0 byte 255) (<= 0 first at fail) (=> (<= first n) (<= at n))
+             (<= 0 suffix fail) (<= 0 slots max-size)
+             (=> (< suffix fail) (<= (+ at 4) suffix))))
+(define-fun digit () Int (- byte 48))
+(define-fun updated () Int (+ (* value 10) digit))
+(define-fun reject () Bool
+  (or (distinct slots 4) (= at first) (and (> (- at first) 1) leading-zero)
+      (> suffix n) (distinct suffix (+ at 4))))
+(define-fun octet ((scale Int)) Int (mod (div value scale) 256))
+(define-fun rebuilt () Int
+  (+ (* 16777216 (octet @byte0@)) (* 65536 (octet @byte1@)) (* 256 (octet @byte2@)) (octet @byte3@)))
+(assert (not (and
+  (= (not (or (< byte 48) (> byte 57))) (<= 0 digit 9))
+  (=> (and (< at n) (<= 0 digit 9))
+    (and (<= 0 (* value 10) updated max-size)
+         (= (> updated 2147483647) (or (> value 214748364) (and (= value 214748364) (> digit 7))))
+         (=> (<= updated 2147483647) (and (<= (+ at 1) n) (< (- n (+ at 1)) (- n at))))))
+  (=> (> at first) (< first n))
+  (= (not reject) (and (= slots 4) (< first at) (or (= at (+ first 1)) (not leading-zero))
+                        (<= suffix n) (= suffix (+ at 4))))
+  (=> (not reject) (and (< 3 slots) (<= (+ at 4) n) (= rebuilt value))))))

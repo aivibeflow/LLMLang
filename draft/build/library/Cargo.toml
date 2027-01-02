@@ -1,0 +1,30 @@
+[package]
+name = "llmlang-spg"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.85"
+description = "LLMLang SPG repository package persistence"
+
+[lib]
+# Upstream inline suites use formats and fixture catalogs outside this port.
+test = false
+path = "../../src/library/spg.rs"
+
+[dependencies]
+base64 = "0.22"
+hex = "0.4"
+lz4 = "1.28"
+num-bigint = "0.4"
+prost = "0.13"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sha2 = "0.10"
+proc-macro2 = "1"
+quote = "1"
+syn = { version = "2", features = ["full", "visit-mut"] }
+tempfile = "=3.15.0"
+thiserror = "2"
+
+[build-dependencies]
+prost-build = "0.13"
+protoc-bin-vendored = "3"

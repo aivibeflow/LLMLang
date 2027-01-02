@@ -1,0 +1,65 @@
+use llmlang_server::{Server, StateStore};
+use serde_json::json;
+
+#[test]
+fn sqlite_cannot_open_or_create_a_state_directory() {
+    let parent = tempfile::tempdir().unwrap();
+    let root = parent.path().join("disabled");
+    let error = Server::open_with_store(&root, StateStore::Sqlite)
+        .err()
+        .expect("SQLite must be unavailable");
+    assert_eq!(error.code, "UnsupportedStateStore");
+    assert!(!root.exists());
+}
+
+#[test]
+fn invalid_package_entry_does_not_block_the_catalog() {
+    let directory = tempfile::tempdir().unwrap();
+    let packages = directory.path().join("packages");
+    let bad = packages.join("Bad package");
+    std::fs::create_dir_all(&bad).unwrap();
+    std::fs::write(bad.join("package.pb"), b"not protobuf").unwrap();
+    let mut server = Server::open_with_packages_dir(
+        &directory.path().join("state"), StateStore::Memory, &packages,
+    ).unwrap();
+    assert_eq!(server.call("inspect_spg", json!({})).unwrap()["packages"], json!([]));
+    let error = server.call("open_workspace", json!({"package_name":"Bad package"})).unwrap_err();
+    assert!(error.message.contains("Bad package"));
+    assert!(server.call("create_package", json!({"name":"Another package"})).is_ok());
+}
+
+#[test]
+fn current_unified_workspace_is_the_only_supported_profile() {
+    let parent = tempfile::tempdir().unwrap();
+    let mut server = Server::open(&parent.path().join("memory")).unwrap();
+    let workspace = server.call("create_package", json!({"name": "Пример пакета"})).unwrap();
+    let id = &workspace["workspace_id"];
+    assert_eq!(workspace["package_name"], "Пример пакета");
+    assert_eq!(workspace["revision"], 0);
+    assert_eq!(server.call("inspect_workspace", json!({"workspace_id": id})).unwrap(), workspace);
+
+    let changes = json!({"workspace_id":id,"expected_revision":0,"idempotency_key":"first",
+        "operations":[{"op":"put_contract","id":"plain","rules":[]},
+            {"op":"put_function","id":"value","signature":"() -> I32",
+             "canonical_body":"{ return 1i32; }","provided_contract":{"local":"plain"}}]});
+    let edited = server.call("apply_change_set", changes.clone()).unwrap();
+    assert_eq!(edited["revision"], 1);
+    assert_eq!(server.call("apply_change_set", changes).unwrap(), edited);
+
+    let legacy_package = parent.path().join("legacy");
+    std::fs::create_dir(&legacy_package).unwrap();
+    std::fs::write(legacy_package.join("package.json"), "{}").unwrap();
+    for (tool, input) in [
+        ("create_package", json!({"name":"legacy","unified":false})),
+        ("create_package", json!({"name":"legacy","language_version":"0"})),
+        ("create_package", json!({"name":"../outside"})),
+        ("import_package", json!({"path":legacy_package})),
+        ("open_workspace", json!({"snapshot_id":"historical"})),
+        ("build_package", json!({"package_name":"Пример пакета","target":"linux-x86_64",
+            "expected_version_hash":"obsolete argument"})),
+        ("boolean_session", json!({"action":"capabilities"})),
+        ("discover_target_profile", json!({})),
+    ] {
+        assert!(server.call(tool, input).is_err(), "{tool} should be unavailable for this request");
+    }
+}

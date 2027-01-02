@@ -1,0 +1,356 @@
+{
+  "bindings": {
+    "1e92aee341b3217fd425248fcb5409b012a143a4e28723ee108556e531b41c00:55aa115f24d8222fd03f9cd71c241518b30d6ae6c01b792f3b86b4a883bcad66::": {
+      "arch": "",
+      "implHash": "c0f6d4f87b6d19f63a05e283d6eac71bfe4b099af82bf58c38dfc380eb4e7aab",
+      "interfaceHash": "55aa115f24d8222fd03f9cd71c241518b30d6ae6c01b792f3b86b4a883bcad66",
+      "os": "",
+      "versionHash": "1e92aee341b3217fd425248fcb5409b012a143a4e28723ee108556e531b41c00"
+    },
+    "1e92aee341b3217fd425248fcb5409b012a143a4e28723ee108556e531b41c00:a9d621f0d031acaf8c261f396e59389d8f75d6a827c53b4531a4aad251172c3c::": {
+      "arch": "",
+      "implHash": "c1e5ed7b85015e9e408f321ae8e62ae488cbdb2ea42cd75807bec2132e01bfaa",
+      "interfaceHash": "a9d621f0d031acaf8c261f396e59389d8f75d6a827c53b4531a4aad251172c3c",
+      "os": "",
+      "versionHash": "1e92aee341b3217fd425248fcb5409b012a143a4e28723ee108556e531b41c00"
+    }
+  },
+  "constants": {},
+  "contract_rules": {
+    "10a6eabe43e1b8cc1291e5987598ac41bb8dd2f5ebeb7d4215e283b490d9f352:0b97477b002474015d953c86191a4a92ad48d47811b69c9a3e2844f7eaee6693": {
+      "contractHash": "10a6eabe43e1b8cc1291e5987598ac41bb8dd2f5ebeb7d4215e283b490d9f352",
+      "kind": "ensures",
+      "predicate": {
+        "expression": "first_byte(bytes, needle)"
+      },
+      "ruleHash": "0b97477b002474015d953c86191a4a92ad48d47811b69c9a3e2844f7eaee6693"
+    },
+    "5592d786615230d0432f7d104cf125b4d64c99f5a7f6f2431bb39a4ed6a901bc:1e50cb8b2b7217af8c7ba0e63869dc26a6ed332e92b2e3ea9ae11616eb200de1": {
+      "contractHash": "5592d786615230d0432f7d104cf125b4d64c99f5a7f6f2431bb39a4ed6a901bc",
+      "kind": "ensures",
+      "predicate": {
+        "expression": "append_initialized_byte(dst, prefix, byte)"
+      },
+      "ruleHash": "1e50cb8b2b7217af8c7ba0e63869dc26a6ed332e92b2e3ea9ae11616eb200de1"
+    }
+  },
+  "contracts": {
+    "10a6eabe43e1b8cc1291e5987598ac41bb8dd2f5ebeb7d4215e283b490d9f352": {
+      "contractHash": "10a6eabe43e1b8cc1291e5987598ac41bb8dd2f5ebeb7d4215e283b490d9f352",
+      "contractKind": "function"
+    },
+    "5592d786615230d0432f7d104cf125b4d64c99f5a7f6f2431bb39a4ed6a901bc": {
+      "contractHash": "5592d786615230d0432f7d104cf125b4d64c99f5a7f6f2431bb39a4ed6a901bc",
+      "contractKind": "function"
+    }
+  },
+  "exports": {},
+  "function_signatures": {
+    "249bca08e512c6417550008bb351db2d83d858171ea721e5a0d1cb58173834fe": {
+      "functionSignatureContent": "(dst: \"&mut [U8]\", prefix: USize, byte: U8) -> USize",
+      "functionSignatureHash": "249bca08e512c6417550008bb351db2d83d858171ea721e5a0d1cb58173834fe"
+    },
+    "6f6e2fe1ffe36ad23453d38fac5ff07c421299d630ae9c91bdeb77328858f3b7": {
+      "functionSignatureContent": "(bytes: ByteSlice, needle: U8) -> Option<USize>",
+      "functionSignatureHash": "6f6e2fe1ffe36ad23453d38fac5ff07c421299d630ae9c91bdeb77328858f3b7"
+    }
+  },
+  "functions": {
+    "c0f6d4f87b6d19f63a05e283d6eac71bfe4b099af82bf58c38dfc380eb4e7aab": {
+      "arch": "",
+      "bodyHash": "96b92200ad27ac6a06708ac0a91a45a1edf44c8bf7a55a342b423601b16af670",
+      "canonicalBody": "{\n    let mut index: USize = 0;\n    let length = slice::len(bytes);\n    while index < length {\n        if bytes[index] == needle { return Some(index); }\n        index = index + 1;\n    }\n    None\n}",
+      "canonicalTextVersion": 1,
+      "functionSignatureHash": "6f6e2fe1ffe36ad23453d38fac5ff07c421299d630ae9c91bdeb77328858f3b7",
+      "implHash": "c0f6d4f87b6d19f63a05e283d6eac71bfe4b099af82bf58c38dfc380eb4e7aab",
+      "os": "",
+      "providedContractHash": "10a6eabe43e1b8cc1291e5987598ac41bb8dd2f5ebeb7d4215e283b490d9f352",
+      "semanticBody": {
+        "body": {
+          "parameters": [
+            "Sequence<U8>",
+            "u8"
+          ],
+          "result": "Option<Usize>",
+          "statements": [
+            {
+              "id": 2,
+              "initializer": {
+                "kind": "integer",
+                "ty": "usize",
+                "value": "0"
+              },
+              "kind": "let",
+              "ty": "usize"
+            },
+            {
+              "id": 3,
+              "initializer": {
+                "kind": "slice_len",
+                "operand": {
+                  "id": 0,
+                  "kind": "binding"
+                }
+              },
+              "kind": "let",
+              "ty": "usize"
+            },
+            {
+              "body": [
+                {
+                  "condition": {
+                    "kind": "compare",
+                    "left": {
+                      "base": {
+                        "id": 0,
+                        "kind": "binding"
+                      },
+                      "index": {
+                        "id": 2,
+                        "kind": "binding"
+                      },
+                      "kind": "index"
+                    },
+                    "operator": "equal",
+                    "right": {
+                      "id": 1,
+                      "kind": "binding"
+                    }
+                  },
+                  "else_branch": [],
+                  "kind": "if",
+                  "then_branch": [
+                    {
+                      "kind": "return",
+                      "value": {
+                        "kind": "some_integer",
+                        "operand": {
+                          "id": 2,
+                          "kind": "binding"
+                        },
+                        "payload": "usize"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "kind": "assign",
+                  "place": {
+                    "id": 2,
+                    "kind": "local"
+                  },
+                  "value": {
+                    "kind": "checked_arithmetic",
+                    "left": {
+                      "id": 2,
+                      "kind": "binding"
+                    },
+                    "operator": "add",
+                    "right": {
+                      "kind": "integer",
+                      "ty": "usize",
+                      "value": "1"
+                    }
+                  }
+                }
+              ],
+              "condition": {
+                "kind": "compare",
+                "left": {
+                  "id": 2,
+                  "kind": "binding"
+                },
+                "operator": "less",
+                "right": {
+                  "id": 3,
+                  "kind": "binding"
+                }
+              },
+              "kind": "while",
+              "measure": {
+                "bound": {
+                  "id": 3,
+                  "kind": "binding"
+                },
+                "counter": 2,
+                "direction": "increment_to_bound"
+              }
+            },
+            {
+              "kind": "return",
+              "value": {
+                "kind": "option_none",
+                "payload": "usize"
+              }
+            }
+          ]
+        },
+        "encoding_version": 1
+      }
+    },
+    "c1e5ed7b85015e9e408f321ae8e62ae488cbdb2ea42cd75807bec2132e01bfaa": {
+      "arch": "",
+      "bodyHash": "207d818a0ecf9bfbc8233fa0c5ac978dcf2a04140dc518e47fdd11b35b7664ce",
+      "canonicalBody": "{\n    let capacity = slice::len(dst);\n    if prefix < capacity {\n        dst[prefix] = byte;\n        prefix + 1\n    } else {\n        prefix\n    }\n}",
+      "canonicalTextVersion": 1,
+      "functionSignatureHash": "249bca08e512c6417550008bb351db2d83d858171ea721e5a0d1cb58173834fe",
+      "implHash": "c1e5ed7b85015e9e408f321ae8e62ae488cbdb2ea42cd75807bec2132e01bfaa",
+      "os": "",
+      "providedContractHash": "5592d786615230d0432f7d104cf125b4d64c99f5a7f6f2431bb39a4ed6a901bc",
+      "semanticBody": {
+        "body": {
+          "parameters": [
+            "MutSequence<U8>",
+            "usize",
+            "u8"
+          ],
+          "result": "usize",
+          "statements": [
+            {
+              "id": 3,
+              "initializer": {
+                "kind": "slice_len",
+                "operand": {
+                  "id": 0,
+                  "kind": "binding"
+                }
+              },
+              "kind": "let",
+              "ty": "usize"
+            },
+            {
+              "condition": {
+                "kind": "compare",
+                "left": {
+                  "id": 1,
+                  "kind": "binding"
+                },
+                "operator": "less",
+                "right": {
+                  "id": 3,
+                  "kind": "binding"
+                }
+              },
+              "else_branch": [
+                {
+                  "kind": "return",
+                  "value": {
+                    "id": 1,
+                    "kind": "binding"
+                  }
+                }
+              ],
+              "kind": "if",
+              "then_branch": [
+                {
+                  "kind": "assign",
+                  "place": {
+                    "base": {
+                      "id": 0,
+                      "kind": "binding"
+                    },
+                    "index": {
+                      "id": 1,
+                      "kind": "binding"
+                    },
+                    "kind": "element"
+                  },
+                  "value": {
+                    "id": 2,
+                    "kind": "binding"
+                  }
+                },
+                {
+                  "kind": "return",
+                  "value": {
+                    "kind": "checked_arithmetic",
+                    "left": {
+                      "id": 1,
+                      "kind": "binding"
+                    },
+                    "operator": "add",
+                    "right": {
+                      "kind": "integer",
+                      "ty": "usize",
+                      "value": "1"
+                    }
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        "encoding_version": 1
+      }
+    }
+  },
+  "imports": {},
+  "interfaces": {
+    "55aa115f24d8222fd03f9cd71c241518b30d6ae6c01b792f3b86b4a883bcad66": {
+      "functionSignatureHash": "6f6e2fe1ffe36ad23453d38fac5ff07c421299d630ae9c91bdeb77328858f3b7",
+      "interfaceHash": "55aa115f24d8222fd03f9cd71c241518b30d6ae6c01b792f3b86b4a883bcad66",
+      "name": "stdlib.first_byte",
+      "publicContractHash": "10a6eabe43e1b8cc1291e5987598ac41bb8dd2f5ebeb7d4215e283b490d9f352"
+    },
+    "a9d621f0d031acaf8c261f396e59389d8f75d6a827c53b4531a4aad251172c3c": {
+      "functionSignatureHash": "249bca08e512c6417550008bb351db2d83d858171ea721e5a0d1cb58173834fe",
+      "interfaceHash": "a9d621f0d031acaf8c261f396e59389d8f75d6a827c53b4531a4aad251172c3c",
+      "name": "stdlib.append_byte",
+      "publicContractHash": "5592d786615230d0432f7d104cf125b4d64c99f5a7f6f2431bb39a4ed6a901bc"
+    }
+  },
+  "static_variables": {},
+  "structure_bindings": {},
+  "structure_layouts": {},
+  "structure_types": {},
+  "structures": {},
+  "verification_obligations": {},
+  "verification_runs": {},
+  "versions": {
+    "1e92aee341b3217fd425248fcb5409b012a143a4e28723ee108556e531b41c00": {
+      "selectedManifest": {
+        "bindings": [
+          {
+            "arch": "",
+            "impl_hash": "c0f6d4f87b6d19f63a05e283d6eac71bfe4b099af82bf58c38dfc380eb4e7aab",
+            "interface_hash": "55aa115f24d8222fd03f9cd71c241518b30d6ae6c01b792f3b86b4a883bcad66",
+            "os": ""
+          },
+          {
+            "arch": "",
+            "impl_hash": "c1e5ed7b85015e9e408f321ae8e62ae488cbdb2ea42cd75807bec2132e01bfaa",
+            "interface_hash": "a9d621f0d031acaf8c261f396e59389d8f75d6a827c53b4531a4aad251172c3c",
+            "os": ""
+          }
+        ],
+        "constants": [],
+        "contract_requests": [
+          {
+            "contract_hash": "10a6eabe43e1b8cc1291e5987598ac41bb8dd2f5ebeb7d4215e283b490d9f352",
+            "user_request_texts": []
+          },
+          {
+            "contract_hash": "5592d786615230d0432f7d104cf125b4d64c99f5a7f6f2431bb39a4ed6a901bc",
+            "user_request_texts": []
+          }
+        ],
+        "exports": [],
+        "implementations": [
+          "c0f6d4f87b6d19f63a05e283d6eac71bfe4b099af82bf58c38dfc380eb4e7aab",
+          "c1e5ed7b85015e9e408f321ae8e62ae488cbdb2ea42cd75807bec2132e01bfaa"
+        ],
+        "imports": [],
+        "interfaces": [
+          "55aa115f24d8222fd03f9cd71c241518b30d6ae6c01b792f3b86b4a883bcad66",
+          "a9d621f0d031acaf8c261f396e59389d8f75d6a827c53b4531a4aad251172c3c"
+        ],
+        "profile": "2.5.8.1.1",
+        "roots": [],
+        "static_variables": [],
+        "structure_bindings": [],
+        "structures": []
+      },
+      "versionHash": "1e92aee341b3217fd425248fcb5409b012a143a4e28723ee108556e531b41c00"
+    }
+  }
+}

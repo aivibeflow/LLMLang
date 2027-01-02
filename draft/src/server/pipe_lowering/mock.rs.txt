@@ -1,0 +1,99 @@
+// Injected only after removing the sole assembly implementation.
+use std::cell::RefCell;
+#[derive(Default)]
+struct Trace {
+    calls: Vec<usize>,
+    stop: usize,
+    errors: usize,
+    poll: usize,
+}
+thread_local! {static T:RefCell<Trace>=RefCell::default();}
+
+unsafe fn raw_syscall(n: usize, a: [usize; 6]) -> isize {
+    T.with(|t| {
+        let mut t = t.borrow_mut();
+        t.calls.push(n);
+        assert_eq!(&a[3..], &[0; 3]);
+        match n {
+            293 => {
+                assert_eq!(a[1..3], [524288, 0]);
+                assert_eq!(a[0] % 4, 0);
+                let f = &mut *(a[0] as *mut [i32; 2]);
+                assert_eq!(*f, [-1, -1]);
+                f[0] = 0;
+                if t.stop == 0 {
+                    return -14;
+                }
+                f[1] = if t.stop == 1 { 0 } else { 8 };
+                0
+            }
+            7 => {
+                assert_eq!(a[0] % 4, 0);
+                let p = &mut *(a[0] as *mut PollFrame);
+                assert_eq!((p.fd, p.events, p.revents), (0, 1, 0));
+                t.poll += 1;
+                assert_eq!(&a[1..3], &[1, if t.poll == 1 { 10 } else { 1000 }]);
+                if (t.poll == 1 && t.stop == 2) || (t.poll == 2 && t.stop == 4) {
+                    p.revents = 1;
+                    return -4;
+                }
+                if t.poll == 1 {
+                    return 0;
+                }
+                p.revents = if t.stop == 5 { 8 } else { 1 };
+                1
+            }
+            1 => {
+                assert_eq!((a[0], a[2]), (8, 1));
+                assert_eq!(*(a[1] as *const u8), b'x');
+                if t.stop == 3 {
+                    0
+                } else {
+                    1
+                }
+            }
+            0 => {
+                assert_eq!((a[0], a[2]), (0, 1));
+                *(a[1] as *mut u8) = if t.stop == 7 { b'y' } else { b'x' };
+                if t.stop == 6 {
+                    0
+                } else {
+                    1
+                }
+            }
+            3 => {
+                assert_eq!(&a[1..], &[0; 5]);
+                let index = t.calls.iter().filter(|&&n| n == 3).count() - 1;
+                assert_eq!(a[0], [8, 0][index]);
+                if t.errors & (1 << index) != 0 {
+                    -4
+                } else {
+                    0
+                }
+            }
+            _ => panic!("unexpected syscall {n}"),
+        }
+    })
+}
+
+fn main() {
+    for stop in 0..=8 {
+        for errors in 0..if stop <= 1 { 1 } else { 4 } {
+            T.with(|t| {
+                *t.borrow_mut() = Trace {
+                    stop,
+                    errors,
+                    ..Trace::default()
+                }
+            });
+            let status = unsafe { owners::run() };
+            assert_eq!(status, i32::from(stop != 8 || errors != 0));
+            let length = [1, 1, 2, 3, 4, 4, 5, 5, 5][stop];
+            let mut expected = vec![293, 7, 1, 7, 0][..length].to_vec();
+            if stop > 1 {
+                expected.extend([3, 3])
+            }
+            T.with(|t| assert_eq!(t.borrow().calls, expected));
+        }
+    }
+}

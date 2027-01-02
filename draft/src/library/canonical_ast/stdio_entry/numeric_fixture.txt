@@ -1,0 +1,21 @@
+{ let invalid = & b"invalid input\n" [..] ; let overflow = & b"arithmetic overflow\n" [..] ; let zero_divisor = & b"division by zero\n" [..] ; let result = 'calculate : { let mut input = match operand::input () { Ok (file) => file , Err (_) => break 'calculate (None , invalid) , } ; let mut record = match allocation::try_values(4096usize) { Some(owner) => owner, None => return 1, };
+    let mut buffer = [0_u8 ; 4096] ; loop { let count = match operand::read (& mut input , & mut buffer) { Ok (ReadResult :: Bytes (count)) => count , Ok (ReadResult :: Eof) => break , Err (ReadFailure :: Interrupted) => continue , _ => break 'calculate (None , invalid) , } ; let chunk = & buffer [.. count as USize] ; let delimiter = operand::slice_position(chunk, |&byte| byte == b'\n');
+        let bytes = match delimiter { Some(end) => &chunk[..end as USize], None => chunk };
+        let prior = allocation::prefix(&record);
+        let capacity = allocation::capacity(&record);
+        let length = slice::len(prior);
+        if slice::len(bytes) > capacity - length {
+            if capacity > (!0usize) / 2usize { return 1; }
+            let mut next = match allocation::try_values(capacity * 2usize) { Some(owner) => owner, None => return 1, };
+            for &byte in prior {
+                if let Err(_) = allocation::push(&mut next, byte) { return 1; }
+            }
+            record = next;
+        }
+        for &byte in bytes {
+            if let Err(_) = allocation::push(&mut record, byte) { return 1; }
+        }
+        if let Some(_) = delimiter { break; }
+    }
+    let record = allocation::prefix(&record);
+    let mut tokens = operand::filter (operand::split (record , | & byte | byte == b' ' || byte == b'\t' || byte == b'\r') , | token | ! operand::empty (token)) ; let (Some (left) , Some (operator) , Some (right) , None) = (operand::advance (&mut tokens) , operand::advance (&mut tokens) , operand::advance (&mut tokens) , operand::advance (&mut tokens)) else { break 'calculate (None , invalid) ; } ; let mut operands = [0_i64 ; 2] ; for (operand , token) in operand::zip (operand::exclusive_cursor (&mut operands) , [left , right]) { let (digits , negative) = match token { [b'-' , digits @ ..] => (digits , true) , [b'+' , digits @ ..] => (digits , false) , digits => (digits , false) , } ; if operand::empty (digits) { break 'calculate (None , invalid) ; } for & byte in digits { if ! operand::digit (byte) { break 'calculate (None , invalid) ; } let digit = (byte - b'0') as i64 ; let value = operand::and_then (operand::checked_mul (&*operand , 10) , | prefix | { if negative { operand::checked_sub (&prefix , digit) } else { operand::checked_add (&prefix , digit) } }) ; let Some (value) = value else { break 'calculate (None , invalid) ; } ; * operand = value ; } } let [left , right] = operands ; let value = match operator { b"+" => add(left , right) , b"-" => sub(left , right) , b"*" => mul(left , right) , b"/" => div(left , right) , _ => break 'calculate (None , invalid) , } ; let diagnostic = match & value { Err (LlmlangError :: DivisionByZero) => zero_divisor , Err (LlmlangError :: InvalidInput) => invalid , _ => overflow , } ; (match value { Ok(v) => Some(v), Err(_) => None } , diagnostic) } ; let mut decimal = [0_u8 ; 21] ; let (output , status) = match result { (Some (value) , _) => { let mut magnitude = operand::magnitude(value) ; let mut start = slice::len (decimal) - 1 ; decimal [start] = b'\n' ; loop { start -= 1 ; decimal [start] = b'0' + (magnitude % 10) as u8 ; magnitude /= 10 ; if magnitude == 0 { break ; } } if value < 0 { start -= 1 ; decimal [start] = b'-' ; } (& decimal [start ..] , 0) } (None , diagnostic) => (diagnostic , 1) , } ; let mut stream = match if status == 0 { operand::output () } else { operand::error_output () } { Ok (file) => file , Err (_) => return 1 , } ; match operand::write (& mut stream , output) { Ok (()) => status , Err (_) => 1 , } }
